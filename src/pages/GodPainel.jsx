@@ -6,6 +6,7 @@ import PausasDistribuicaoPainel from '../components/PausasDistribuicaoPainel';
 import CorretoresSemPush from '../components/CorretoresSemPush';
 import SaudeDoPush from '../components/SaudeDoPush';
 import RadarDoDia from '../components/RadarDoDia';
+import LeadsWhatsappPainel from '../components/LeadsWhatsappPainel';
 
 // ── Toggle ────────────────────────────────────────────────────
 function Toggle({ ativo, onChange, carregando }) {
@@ -367,6 +368,9 @@ export default function GodPainel() {
 
       {/* ── Radar do dia (leads por construtora) ────────────── */}
       <RadarDoDia />
+
+      {/* ── Leads do grupo de WhatsApp (saúde, modo teste, revisão) ── */}
+      <LeadsWhatsappPainel />
 
       {/* ── Automações (Fase 5) ─────────────────────────────── */}
       <AutomacoesPainel />

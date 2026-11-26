@@ -64,3 +64,8 @@ test('aviso de prazo (lead roda em 5 min): conta como lead, tem ícone e toca so
   const ctx = readFileSync(join(SRC, 'contexts/NotificacoesContext.jsx'), 'utf8');
   assert.match(ctx, /TIPOS_COM_SOM = new Set\(\[[^\]]*'lead_prazo'/);
 });
+
+test('alerta do sistema (leitura do grupo de leads parou): tem ícone e fica na aba de outras notificações', () => {
+  assert.equal(ehLead('alerta_sistema'), false);
+  assert.match(readFileSync(join(SRC, 'components/SinoNotificacoes.jsx'), 'utf8'), /alerta_sistema:\s+'alert-triangle'/);
+});
