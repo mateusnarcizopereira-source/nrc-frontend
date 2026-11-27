@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { ehParceiro, rotaDoParceiro } from './utils/parceiro';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ConfigProvider } from './contexts/ConfigContext';
 import { NotificacoesProvider } from './contexts/NotificacoesContext';
@@ -49,8 +50,11 @@ const PODE_RADAR = ['corretor', 'gerente', 'diretor', 'editor'];
 
 function Privado({ children, perfilMinimo, perfisPermitidos, bloqueados, semListaDeEmpreendimentos }) {
   const { usuario, carregando, temPerfil } = useAuth();
+  const location = useLocation();
   if (carregando) return <div className="h-screen flex items-center justify-center"><Spinner /></div>;
   if (!usuario) return <Navigate to="/login" replace />;
+  // Conta parceira: só a lista de leads e o detalhe do lead (o backend recusa o resto).
+  if (ehParceiro(usuario) && !rotaDoParceiro(location.pathname)) return <Navigate to="/leads" replace />;
   if (perfilMinimo && !temPerfil(perfilMinimo)) return <Navigate to="/" replace />;
   // Allow-list explícita (nunca blacklist) — usada onde a hierarquia deixaria
   // um perfil "acima" passar indevidamente (ex.: diretor em rota de gerente).

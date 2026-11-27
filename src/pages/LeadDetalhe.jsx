@@ -10,6 +10,7 @@ import { TarefaFormModal, ConcluirTarefaModal } from '../components/TarefaModais
 import { numeroWhatsapp } from '../utils/whatsapp';
 import ContatoOculto from '../components/ContatoOculto';
 import ResultadoVisita, { podeMarcarVisita } from '../components/ResultadoVisita';
+import { ehParceiro } from '../utils/parceiro';
 import { textoAlerta, corAlerta } from '../utils/alertaLead';
 import { dataCompleta, ultimaInteracaoDe, rotuloInteracao } from '../utils/interacao';
 
@@ -270,9 +271,11 @@ export default function LeadDetalhe() {
     api.get(`/leads/${id}`).then((r) => { setLead(r.data); setNotas(r.data.notas || ''); }).catch(() => navigate('/leads'));
     api.get(`/leads/${id}/comentarios`).then((r) => setComentarios(r.data)).catch(() => {});
     api.get(`/leads/${id}/visitas`).then((r) => setVisitas(r.data)).catch(() => {});
-    api.get('/gerentes').then((r) => setGerentes(r.data)).catch(() => {});
-    api.get('/motivos-descarte').then((r) => setMotivosDescarte(r.data)).catch(() => {});
-    api.get('/empreendimentos', { params: { ativo: 'true' } }).then((r) => setEmpreendimentos(r.data)).catch(() => {});
+    if (!ehParceiro(usuario)) { // conta parceira só lê: estas listas servem às ações que ela não tem
+      api.get('/gerentes').then((r) => setGerentes(r.data)).catch(() => {});
+      api.get('/motivos-descarte').then((r) => setMotivosDescarte(r.data)).catch(() => {});
+      api.get('/empreendimentos', { params: { ativo: 'true' } }).then((r) => setEmpreendimentos(r.data)).catch(() => {});
+    }
     api.get('/tarefas', { params: { leadId: id } }).then((r) => setTarefasLead(r.data)).catch(() => {});
   }, [id]);
 
@@ -626,6 +629,15 @@ export default function LeadDetalhe() {
 
           {/* Coluna esquerda — dados do lead, grid de 2 por linha */}
           <div className="space-y-4 order-2 lg:order-1 min-w-0">
+            {/* Conta parceira: a observação que veio com o lead, em destaque, antes de tudo. */}
+            {ehParceiro(usuario) && (
+              <div className="card" data-observacao-lead style={{ borderColor: 'rgba(var(--accent-rgb), 0.35)', background: 'rgba(var(--accent-rgb), 0.06)' }}>
+                <h2 className="font-semibold text-sm flex items-center gap-2 mb-2" style={{ color: 'var(--accent)' }}>
+                  <i className="ti ti-message-circle text-[16px]" aria-hidden="true" /> Observação do lead
+                </h2>
+                <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--text)' }}>{lead.notas?.trim() || 'Sem observação.'}</p>
+              </div>
+            )}
             <div className="card">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">

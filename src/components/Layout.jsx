@@ -4,6 +4,7 @@ import { useConfig } from '../contexts/ConfigContext';
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import SinoNotificacoes from './SinoNotificacoes';
+import { ehParceiro } from '../utils/parceiro';
 import TrocarSenha from '../pages/TrocarSenha';
 import Avatar from './Avatar';
 import logoIcon from '../assets/logo-nrc-icon.svg';
@@ -19,6 +20,8 @@ import { processarFotoPerfil } from '../utils/foto';
 // GOD) naturalmente empurram mais coisa pro Mais.
 function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas }) {
   const perfil = usuario?.perfil;
+  // Conta parceira: só Leads.
+  if (perfil === 'parceiro') return [{ to: '/leads', icon: 'users', label: 'Leads', grupo: null }];
   const itens = [
     { to: '/', icon: 'layout-dashboard', label: 'Dashboard', end: true, grupo: null },
     // Notificações — aba visível pra TODOS os perfis (espelha App.jsx, rota
@@ -299,7 +302,7 @@ function AvatarMenu({ usuario, onLogout }) {
           background: 'var(--surface)', border: '1px solid var(--border-color)', borderRadius: '4px',
           boxShadow: '0 8px 24px rgba(var(--ink-rgb), 0.12)', minWidth: '180px',
         }}>
-          <button
+          {!ehParceiro(usuario) && <button
             onClick={() => { fileRef.current?.click(); setAberto(false); }}
             className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors"
             style={{ color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer' }}
@@ -307,7 +310,7 @@ function AvatarMenu({ usuario, onLogout }) {
             onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
           >
             <i className="ti ti-camera text-[15px]" aria-hidden="true" /> Alterar foto
-          </button>
+          </button>}
           <button
             onClick={() => { setAberto(false); onLogout(); }}
             className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors"
@@ -351,7 +354,7 @@ export default function Layout() {
 
   // Badge de tarefas atrasadas — atualiza ao navegar (Fase 4 traz tempo real).
   useEffect(() => {
-    if (!usuario || usuario.perfil === 'operador') return;
+    if (!usuario || usuario.perfil === 'operador' || ehParceiro(usuario)) return;
     api.get('/tarefas/contadores')
       .then((r) => setTarefasAtrasadas(r.data.atrasadas || 0))
       .catch(() => {});
@@ -394,7 +397,7 @@ export default function Layout() {
               Solo
             </span>
           )}
-          <SinoNotificacoes painelStyle={{ top: 56, right: 100 }} />
+          {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 56, right: 100 }} />}
           <div className="w-px h-6" style={{ background: 'rgba(var(--ink-rgb), 0.08)' }} />
           <AvatarMenu usuario={usuario} onLogout={handleLogout} />
         </div>
@@ -414,7 +417,7 @@ export default function Layout() {
           </span>
         )}
         <div className="ml-auto">
-          <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />
+          {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />}
         </div>
       </div>
 

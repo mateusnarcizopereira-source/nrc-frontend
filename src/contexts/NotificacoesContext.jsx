@@ -5,6 +5,7 @@ import { conectarSocket } from '../services/socket';
 import { mostrarAvisoDoSistema } from '../services/avisoDoSistema';
 import { lerGuardado } from '../utils/pushToken';
 import { contarDaLista, contadoresAposNova, contadoresAposLida, CONTADORES_ZERO } from '../utils/notificacoes';
+import { ehParceiro } from '../utils/parceiro';
 
 const Ctx = createContext(null);
 
@@ -49,7 +50,7 @@ export function NotificacoesProvider({ children }) {
   const naoLidasOutras = Math.max(0, contadores.naoLidas - contadores.naoLidasLeads);
 
   const carregar = useCallback(() => {
-    if (!usuario) return;
+    if (!usuario || ehParceiro(usuario)) return; // parceiro: sem sino
     api.get('/notificacoes').then((r) => {
       setLista(r.data);
       setContadores((c) => (c === CONTADORES_ZERO ? contarDaLista(r.data) : c)); // reserva até o servidor responder
@@ -61,7 +62,7 @@ export function NotificacoesProvider({ children }) {
 
   // Listener único de tempo real (via room do usuário — Fase 0.5).
   useEffect(() => {
-    if (!usuario) return;
+    if (!usuario || ehParceiro(usuario)) return;
     const socket = conectarSocket(usuario.id);
     const onNova = (notif) => {
       setLista((prev) => [notif, ...prev].slice(0, 50));

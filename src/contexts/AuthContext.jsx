@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 import { conectarSocket, desconectarSocket } from '../services/socket';
 import { sincronizarToken, removerTokenDoAparelho } from '../services/pushSync';
+import { ehParceiro } from '../utils/parceiro';
 
 const AuthContext = createContext(null);
 
@@ -22,13 +23,13 @@ export function AuthProvider({ children }) {
   // Conecta o socket e entra na room do usuário assim que soubermos quem ele é.
   // Centralizado aqui para que a room seja (re)ativada em qualquer tela.
   useEffect(() => {
-    if (usuario?.id) conectarSocket(usuario.id);
-  }, [usuario?.id]);
+    if (usuario?.id && !ehParceiro(usuario)) conectarSocket(usuario.id); // parceiro: sem tempo real
+  }, [usuario?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Token de push sempre na conta logada: ao entrar, ao abrir o app já logado e ao voltar para a aba
   // (só fala com o backend se o token mudou, se mudou a conta ou se passou 1 dia — ver utils/pushToken.js).
   useEffect(() => {
-    if (!usuario?.id) return undefined;
+    if (!usuario?.id || ehParceiro(usuario)) return undefined; // parceiro: sem push
     sincronizarToken(usuario);
     const aoVoltar = () => { if (!document.hidden) sincronizarToken(usuario); };
     document.addEventListener('visibilitychange', aoVoltar);

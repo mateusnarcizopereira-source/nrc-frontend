@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { ehParceiro } from '../utils/parceiro';
 import BadgeStatus from '../components/BadgeStatus';
 import KanbanLeads from '../components/KanbanLeads';
 import ContatoOculto from '../components/ContatoOculto';
@@ -44,9 +45,10 @@ export default function Leads() {
   const [filtro, setFiltro] = useState('todos');
   const [busca, setBusca] = useState('');
   const [carregando, setCarregando] = useState(true);
-  const [view, setView] = useState(() => localStorage.getItem(VIEW_KEY) || 'lista');
-  const [modalImportar, setModalImportar] = useState(false);
+  // Conta parceira: só a lista (o quadro por estágio usa uma rota que ela não acessa).
   const { usuario } = useAuth();
+  const [view, setView] = useState(() => (ehParceiro(usuario) ? 'lista' : (localStorage.getItem(VIEW_KEY) || 'lista')));
+  const [modalImportar, setModalImportar] = useState(false);
   const podeImportar = ['gerente', 'editor'].includes(usuario?.perfil);
 
   function trocarView(v) { setView(v); localStorage.setItem(VIEW_KEY, v); }
@@ -84,7 +86,7 @@ export default function Leads() {
             </button>
           )}
           {/* Toggle Lista / Kanban */}
-          <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid rgba(var(--ink-rgb), 0.10)' }}>
+          {!ehParceiro(usuario) && <div className="flex rounded-lg overflow-hidden" style={{ border: '1px solid rgba(var(--ink-rgb), 0.10)' }}>
             {[['lista', 'list'], ['kanban', 'layout-kanban']].map(([v, icon]) => (
               <button key={v} onClick={() => trocarView(v)}
                 className="px-3 py-1.5 text-xs font-medium transition-colors"
@@ -95,7 +97,7 @@ export default function Leads() {
                 <span className="ml-1 hidden sm:inline capitalize">{v}</span>
               </button>
             ))}
-          </div>
+          </div>}
         </div>
       </div>
 
