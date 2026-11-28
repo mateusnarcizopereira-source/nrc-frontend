@@ -25,6 +25,8 @@ import Tarefas from './pages/Tarefas';
 import Agenda from './pages/Agenda';
 import Notificacoes from './pages/Notificacoes';
 import Layout from './components/Layout';
+import MeuWhatsapp from './pages/MeuWhatsapp';
+import PrimeiraMensagem from './pages/PrimeiraMensagem';
 import InstallBanner from './components/InstallBanner';
 import NotificacoesPushPrompt from './components/NotificacoesPushPrompt';
 import PushForegroundListener from './components/PushForegroundListener';
@@ -84,6 +86,9 @@ export default function App() {
               <Route path="visitas" element={<Privado perfilMinimo="gerente"><PainelVisitas /></Privado>} />
               <Route path="leads-descartados" element={<Privado perfilMinimo="gerente"><LeadsDescartados /></Privado>} />
               <Route path="operador" element={<Privado perfisPermitidos={PODE_FILA}><OperadorFila /></Privado>} />
+              {/* Primeira mensagem automática: o servidor só responde a corretor e editor; o menu só mostra para quem está liberado. */}
+              <Route path="meu-whatsapp" element={<Privado perfisPermitidos={['corretor', 'editor']}><MeuWhatsapp /></Privado>} />
+              <Route path="primeira-mensagem" element={<Privado perfisPermitidos={['corretor', 'editor']}><PrimeiraMensagem /></Privado>} />
               <Route path="motivos-descarte" element={<Privado perfilMinimo="gerente"><MotivoDescarte /></Privado>} />
               <Route path="corretores" element={<Privado perfisPermitidos={PODE_CORRETORES}><Corretores /></Privado>} />
               {/* Leitura liberada pro corretor também (API já não restringia GET por

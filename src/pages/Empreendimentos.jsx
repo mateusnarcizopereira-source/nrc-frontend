@@ -171,6 +171,16 @@ export default function Empreendimentos() {
 
   useEffect(() => { carregar(); }, [carregar]);
 
+  // Campanha ativa (só editor): liga a primeira mensagem automática para os leads deste empreendimento.
+  async function alternarCampanha(e) {
+    try {
+      const r = await api.put(`/empreendimentos/${e.id}/campanha`, { ativa: !e.campanhaAtiva });
+      setLista((prev) => prev.map((x) => (x.id === e.id ? { ...x, campanhaAtiva: r.data.campanhaAtiva } : x)));
+    } catch (err) {
+      alert(err.response?.data?.erro || 'Erro ao mudar a campanha.');
+    }
+  }
+
   async function remover(e) {
     if (!window.confirm(`Remover "${e.nome}"? Esta ação não pode ser desfeita.`)) return;
     try {
@@ -246,6 +256,9 @@ export default function Empreendimentos() {
                         <span className="text-[11px] font-medium px-2 py-0.5 rounded-full"
                           style={{ background: sb.bg, color: sb.color }}>{e.status}</span>
                       )}
+                      {e.campanhaAtiva && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style={{ background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)' }}>campanha ativa</span>
+                      )}
                       {!e.ativo && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded-full"
                           style={{ background: 'rgba(var(--ink-rgb), 0.4)', color: 'var(--text-tertiary)' }}>inativo</span>
@@ -276,6 +289,12 @@ export default function Empreendimentos() {
                   </div>
                   {podeEditar && (
                     <div className="flex gap-1 flex-shrink-0">
+                      {usuario?.perfil === 'editor' && (
+                        <button onClick={() => alternarCampanha(e)} title={e.campanhaAtiva ? 'Desligar campanha ativa' : 'Ligar campanha ativa (primeira mensagem automática)'} className="p-1.5 rounded"
+                          style={{ color: e.campanhaAtiva ? 'var(--success)' : 'var(--text-muted)' }} aria-pressed={Boolean(e.campanhaAtiva)}>
+                          <i className="ti ti-speakerphone text-base" aria-hidden="true" />
+                        </button>
+                      )}
                       <button onClick={() => toggleMateriais(e.id)} title="Materiais" className="p-1.5 rounded"
                         style={{ color: materiaisAbertos.has(e.id) ? 'var(--accent)' : 'var(--text-muted)' }}
                         onMouseEnter={(ev) => { if (!materiaisAbertos.has(e.id)) ev.currentTarget.style.color = 'var(--text)'; }}

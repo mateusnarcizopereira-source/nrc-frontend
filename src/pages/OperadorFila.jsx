@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 import Avatar from '../components/Avatar';
 import PausaRecebimento from '../components/PausaRecebimento';
+import IndicadorWhatsapp from '../components/IndicadorWhatsapp';
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 
 function fmtHora(iso) {
@@ -93,7 +94,7 @@ export default function OperadorFila() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>Fila</h1>
-          <div className="mt-2"><PausaRecebimento /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-2"><PausaRecebimento /><IndicadorWhatsapp usuarioId={usuario?.id} /></div>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
             {sorteada
               ? 'Ordem sorteada às ' + fmtHora(dados.sorteadoEm) + ' — vale o dia todo'

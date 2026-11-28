@@ -1,0 +1,39 @@
+{
+  "_": "Casos compartilhados: backend src/services/primeiraMensagemVariaveis.casos.json e frontend src/utils/primeiraMensagem.casos.json têm de ser idênticos. Nomes fictícios.",
+  "primeiroNome": [
+    ["Maria Silva", "Maria"],
+    ["MARIA DA SILVA", "Maria"],
+    ["joão pedro", "João"],
+    ["  ana   ", "Ana"],
+    ["ana-clara souza", "Ana-Clara"],
+    ["d'ávila", "D'Ávila"],
+    ["ÉRICA", "Érica"],
+    ["\"Carlos\"", "Carlos"],
+    ["Bruno.", "Bruno"],
+    ["Lu", "Lu"],
+    ["Zé", "Zé"],
+    ["😀 Paula", null],
+    ["Paula😀", "Paula"],
+    ["J", null],
+    ["J. Ribeiro", null],
+    ["123", null],
+    ["Maria2", null],
+    ["", null],
+    ["   ", null],
+    ["😀😀", null],
+    ["-", null],
+    ["--Rita", "Rita"]
+  ],
+  "frases": [
+    ["Olá, {primeiro_nome}! Tudo bem?", "Paula Lima", "Olá, Paula! Tudo bem?"],
+    ["Olá, {primeiro_nome}! Tudo bem?", "J", "Olá! Tudo bem?"],
+    ["Oi {primeiro_nome}, tudo bem?", "123", "Oi, tudo bem?"],
+    ["{primeiro_nome}, vi seu interesse no {empreendimento}.", "😀", "Vi seu interesse no Inside Brooklin."],
+    ["Bom dia {primeiro_nome}.", "", "Bom dia."],
+    ["Oi {primeiro_nome} tudo bem", "x", "Oi tudo bem"],
+    ["Aqui é {corretor}, do {empreendimento}.", "Ana", "Aqui é Narcizo Teste, do Inside Brooklin."],
+    ["Linha 1, {primeiro_nome}\n{primeiro_nome}, linha 2", "9", "Linha 1\nLinha 2"],
+    ["Sem variável nenhuma.", "", "Sem variável nenhuma."],
+    ["Variável {desconhecida} fica.", "Ana", "Variável {desconhecida} fica."]
+  ]
+}

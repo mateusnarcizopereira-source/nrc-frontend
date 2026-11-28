@@ -10,6 +10,7 @@ import TrocarSenha from '../pages/TrocarSenha';
 import Avatar from './Avatar';
 import logoIcon from '../assets/logo-nrc-icon.svg';
 import { processarFotoPerfil } from '../utils/foto';
+import { useAcessoPrimeiraMensagem } from './IndicadorWhatsapp';
 
 // ─── Itens de navegação por perfil ─────────────────────────────
 // Mesma allow-list de sempre (espelha exigirPerfis do backend e
@@ -19,7 +20,7 @@ import { processarFotoPerfil } from '../utils/foto';
 // "Mais" (desktop) — é assim que resolvemos "itens não cabem" sem
 // rolagem horizontal nem submenu fixo: perfis com mais telas (editor/
 // GOD) naturalmente empurram mais coisa pro Mais.
-function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas }) {
+function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem = false }) {
   const perfil = usuario?.perfil;
   // Conta parceira: só Leads.
   if (perfil === 'parceiro') return [{ to: '/leads', icon: 'users', label: 'Leads', grupo: null }];
@@ -105,6 +106,11 @@ function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas }) {
   if (['corretor', 'gerente', 'editor'].includes(perfil) && !Array.isArray(usuario?.empreendimentosAtendidos)) {
     itens.push({ to: '/clientes', icon: 'address-book', label: 'Clientes', grupo: null });
     itens.push({ to: '/campanhas', icon: 'speakerphone', label: 'Oferta Ativa', grupo: null });
+  }
+
+  // Primeira mensagem automática: só para quem está liberado (editor, corretor de teste, corretores liberados pela chave).
+  if (primeiraMensagem && ['corretor', 'editor'].includes(perfil)) {
+    itens.push({ to: '/primeira-mensagem', icon: 'message-forward', label: 'Primeira mensagem', grupo: perfil === 'editor' ? 'Configurações' : null });
   }
 
   return itens;
@@ -368,7 +374,8 @@ export default function Layout() {
 
   const borderBottom = { borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' };
 
-  const itens = itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas });
+  const primeiraMensagem = useAcessoPrimeiraMensagem(usuario?.id);
+  const itens = itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem });
 
   // Verifica rota ativa para bottom nav
   function isActive(to, end) {
