@@ -233,6 +233,15 @@ export default function LeadDetalhe() {
   const AVISO_COMENTE_ANTES = 'Registre um comentário antes de entrar em contato';
   const podeEditarDados = isCorretorResponsavel || usuario?.perfil === 'editor';
   const podeEditarTarefa = ['corretor', 'gerente', 'editor'].includes(usuario?.perfil);
+  // Editor cadastra visita em lead de qualquer corretor (a visita fica no nome do corretor do lead).
+  const editorAgendaVisita = usuario?.perfil === 'editor' && !isCorretorResponsavel;
+
+  useEffect(() => {
+    if (searchParams.get('agendarVisita') === '1' && lead && (podeEscrever || editorAgendaVisita) && !lead.descartado) {
+      setModalVisita(true);
+      setSearchParams((p) => { p.delete('agendarVisita'); return p; }, { replace: true });
+    }
+  }, [lead, podeEscrever, editorAgendaVisita]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (searchParams.get('descartar') === '1' && podeEscrever && !lead?.descartado) {
@@ -397,12 +406,13 @@ export default function LeadDetalhe() {
 
   async function agendarVisita(e) {
     e.preventDefault();
-    if (!podeEscrever) return;
+    if (!podeEscrever && !editorAgendaVisita) return;
     setCadastrandoVisita(true);
     try {
       const res = await api.post(`/leads/${id}/visitas`, corpoDaVisita(visitaForm, empreendimentos));
       setVisitas([res.data, ...visitas]);
       atualizarSeTarefaAutomaticaPendente();
+      if (editorAgendaVisita) carregarComentarios(); // a linha do tempo registra que foi o editor
       setVisitaForm(VISITA_VAZIA);
       setModalVisita(false);
     } catch (e) {
@@ -854,6 +864,17 @@ export default function LeadDetalhe() {
                     </button>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Editor: visita em lead de outro corretor (conta para ele; a linha do tempo registra o editor) */}
+            {editorAgendaVisita && !lead.descartado && lead.corretorId && (
+              <div className="card">
+                <button onClick={() => setModalVisita(true)} data-editor-agenda-visita className="w-full text-xs font-medium py-2 rounded flex items-center justify-center gap-1.5"
+                  style={{ background: 'rgba(var(--purple-rgb), 0.10)', color: 'var(--purple)', border: '1px solid rgba(var(--purple-rgb), 0.25)' }}>
+                  <i className="ti ti-calendar-event text-[14px]" aria-hidden="true" />
+                  Cadastrar visita para {lead.corretorNome}
+                </button>
               </div>
             )}
 

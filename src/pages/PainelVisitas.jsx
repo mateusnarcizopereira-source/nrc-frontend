@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import CadastrarVisitaEditor from '../components/CadastrarVisitaEditor';
 import ResultadoVisita from '../components/ResultadoVisita';
 
 export default function PainelVisitas() {
@@ -35,6 +36,9 @@ export default function PainelVisitas() {
           {filtradas.length} visita{filtradas.length !== 1 ? 's' : ''} registrada{filtradas.length !== 1 ? 's' : ''}
         </p>
       </div>
+
+      {/* Editor: cadastrar visita em lead de qualquer corretor */}
+      {usuario?.perfil === 'editor' && <CadastrarVisitaEditor />}
 
       <input
         className="input max-w-xs"

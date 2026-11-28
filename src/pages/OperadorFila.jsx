@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
 import Avatar from '../components/Avatar';
+import PausaRecebimento from '../components/PausaRecebimento';
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 
 function fmtHora(iso) {
@@ -92,6 +93,7 @@ export default function OperadorFila() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>Fila</h1>
+          <div className="mt-2"><PausaRecebimento /></div>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
             {sorteada
               ? 'Ordem sorteada às ' + fmtHora(dados.sorteadoEm) + ' — vale o dia todo'
@@ -175,6 +177,13 @@ export default function OperadorFila() {
                         {c.proximo && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide" style={{ background: 'var(--accent)', color: '#fff' }}>
                             Próximo
+                          </span>
+                        )}
+                        {/* Em pausa no recebimento: não recebe agora, mas mantém o lugar na fila. */}
+                        {c.emPausa && (
+                          <span data-em-pausa className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide" title={c.pausaAte ? `Até ${new Date(c.pausaAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : undefined}
+                            style={{ background: 'rgba(245, 158, 11, 0.16)', color: 'var(--warning)' }}>
+                            Em pausa
                           </span>
                         )}
                       </div>

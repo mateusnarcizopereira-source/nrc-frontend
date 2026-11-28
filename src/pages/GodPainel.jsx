@@ -7,6 +7,7 @@ import CorretoresSemPush from '../components/CorretoresSemPush';
 import SaudeDoPush from '../components/SaudeDoPush';
 import RadarDoDia from '../components/RadarDoDia';
 import LeadsWhatsappPainel from '../components/LeadsWhatsappPainel';
+import PausasRecebimentoPainel from '../components/PausasRecebimentoPainel';
 
 // ── Toggle ────────────────────────────────────────────────────
 function Toggle({ ativo, onChange, carregando }) {
@@ -377,6 +378,9 @@ export default function GodPainel() {
 
       {/* ── Distribuição por empreendimento ─────────────────── */}
       <PausasDistribuicaoPainel />
+
+      {/* ── Pausas no recebimento (corretores) ──────────────── */}
+      <PausasRecebimentoPainel />
 
       {/* ── Gestão de usuários ──────────────────────────────── */}
       <GestaoUsuarios />

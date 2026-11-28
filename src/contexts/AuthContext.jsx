@@ -66,8 +66,13 @@ export function AuthProvider({ children }) {
     setUsuario((u) => (u ? { ...u, fotoBase64, fotoTipo } : u));
   }
 
+  // Pausa no recebimento (corretor): reflete na hora, nas duas telas que mostram o botão.
+  function atualizarPausa(pausaRecebimento) {
+    setUsuario((u) => (u ? { ...u, pausaRecebimento } : u));
+  }
+
   return (
-    <AuthContext.Provider value={{ usuario, carregando, login, logout, temPerfil, confirmarTrocaSenha, atualizarFoto }}>
+    <AuthContext.Provider value={{ usuario, carregando, login, logout, temPerfil, confirmarTrocaSenha, atualizarFoto, atualizarPausa }}>
       {children}
     </AuthContext.Provider>
   );

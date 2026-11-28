@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import SinoNotificacoes from './SinoNotificacoes';
 import { ehParceiro } from '../utils/parceiro';
+import PausaRecebimento from './PausaRecebimento';
 import TrocarSenha from '../pages/TrocarSenha';
 import Avatar from './Avatar';
 import logoIcon from '../assets/logo-nrc-icon.svg';
@@ -397,6 +398,7 @@ export default function Layout() {
               Solo
             </span>
           )}
+          <PausaRecebimento />
           {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 56, right: 100 }} />}
           <div className="w-px h-6" style={{ background: 'rgba(var(--ink-rgb), 0.08)' }} />
           <AvatarMenu usuario={usuario} onLogout={handleLogout} />
@@ -416,7 +418,8 @@ export default function Layout() {
             Solo
           </span>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <PausaRecebimento compacto />
           {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />}
         </div>
       </div>

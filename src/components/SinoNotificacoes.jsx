@@ -8,6 +8,7 @@ const ICONE = {
   lead_repassado:  'arrows-exchange', // lead repassado por falta de atendimento (sem som)
   lead_retorno:    'repeat',          // quem já era lead preencheu o formulário de novo
   lead_prazo:      'hourglass-high',  // faltam 5 min para o lead rodar
+  pausa_encerrada: 'player-play',     // a pausa no recebimento terminou sozinha
   alerta_sistema:  'alert-triangle',  // algo do sistema parou (ex.: leitura do grupo de leads do WhatsApp)
   sorteio:         'ticket',
   tarefa_vencendo: 'clock-exclamation',
