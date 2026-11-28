@@ -59,7 +59,7 @@ export default function RelatorioPerdidos() {
         </div>
       </div>
 
-      {erro && <p className="text-sm" style={{ color: 'var(--erro)' }}><i className="ti ti-alert-circle mr-1" aria-hidden="true" />Erro: {erro}</p>}
+      {erro && <p className="text-sm" style={{ color: 'var(--erro, var(--accent-hover))' }}><i className="ti ti-alert-circle mr-1" aria-hidden="true" />Erro: {erro}</p>}
       {!erro && carregando && !dados && <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Carregando…</p>}
       {!erro && dados && (
         <div className="overflow-x-auto" style={{ opacity: carregando ? 0.6 : 1 }}>
@@ -102,7 +102,7 @@ function FragmentoCorretor({ c, aberto, alternar }) {
           </span>
         </td>
         <td className="py-2.5 text-right" style={{ color: 'var(--text-tertiary)' }}>{c.recebidos}</td>
-        <td className="py-2.5 text-right font-semibold" style={{ color: c.perdidos ? 'var(--erro)' : 'var(--text-tertiary)' }}>{c.perdidos}</td>
+        <td className="py-2.5 text-right font-semibold" style={{ color: c.perdidos ? 'var(--erro, var(--accent-hover))' : 'var(--text-tertiary)' }}>{c.perdidos}</td>
         <td className="py-2.5 text-right" style={{ color: 'var(--text-tertiary)' }}>{String(c.percentual).replace('.', ',')}%</td>
       </tr>
       {aberto && (
