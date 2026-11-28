@@ -31,3 +31,31 @@ test('telas só aparecem para quem está liberado; a tela de conexão mostra a p
   assert.ok(t.indexOf('data-privacidade') < t.indexOf('Conectar meu WhatsApp'));
   assert.match(t, /nunca lê, recebe, guarda ou consulta/);
 });
+
+// ── Aba Primeira mensagem (redesenho) ──
+test('botões bloqueados mostram o motivo', async () => {
+  const { motivosDosBotoes } = await import('./primeiraMensagemTela.js');
+  const ok = { conectado: true, numeroTeste: '5511900000001' };
+  const salvos = [{ tipo: 'texto', texto: 'Olá' }];
+  assert.deepEqual(motivosDosBotoes({ itens: [{ tipo: 'texto', texto: '' }], salvos: [], whatsapp: ok }), { salvar: 'Escreva pelo menos uma mensagem.', teste: 'Salve a mensagem antes do teste.', mudou: false });
+  assert.equal(motivosDosBotoes({ itens: salvos, salvos, whatsapp: ok }).salvar, 'Nada novo para salvar.');
+  assert.equal(motivosDosBotoes({ itens: salvos, salvos, whatsapp: ok }).teste, null);
+  assert.equal(motivosDosBotoes({ itens: [{ tipo: 'texto', texto: 'Oi' }], salvos, whatsapp: ok }).teste, 'Salve as mudanças antes do teste.');
+  assert.equal(motivosDosBotoes({ itens: salvos, salvos, whatsapp: { conectado: true, numeroTeste: '' } }).teste, 'Salve o número de teste em Meu WhatsApp.');
+  assert.equal(motivosDosBotoes({ itens: salvos, salvos, whatsapp: { conectado: false } }).teste, 'Conecte o seu WhatsApp em Meu WhatsApp.');
+  // cartão vazio a mais não conta como mudança
+  assert.equal(motivosDosBotoes({ itens: [...salvos, { tipo: 'texto', texto: '  ' }], salvos, whatsapp: ok }).mudou, false);
+});
+test('número conectado na faixa', async () => {
+  const { formatarNumero } = await import('./primeiraMensagemTela.js');
+  assert.equal(formatarNumero('5511957110677'), '(11) 95711-0677');
+  assert.equal(formatarNumero('551133334444'), '(11) 3333-4444');
+});
+test('tela: faixa do WhatsApp, lista com Configurada/Falta configurar, cartões sem o checkbox, celular simulado e rodapé fixo', () => {
+  const t = ler('pages/PrimeiraMensagem.jsx');
+  for (const marca of ['data-faixa-whatsapp', 'data-lista-empreendimentos', 'data-cartao-mensagem', 'data-ajuda-variaveis', 'data-celular-simulado', 'data-rodape-primeira-mensagem']) assert.match(t, new RegExp(marca));
+  assert.match(t, /'Configurada' : 'Falta configurar'/);
+  assert.doesNotMatch(t, /Uso mais de uma mensagem/);
+  assert.match(t, /Ver como fica/);
+  assert.match(t, /el\.setSelectionRange\(ini \+ v\.length, ini \+ v\.length\)/); // variável no ponto do cursor
+});

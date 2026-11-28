@@ -1,0 +1,30 @@
+// Regras puras da aba Primeira mensagem (testadas em primeiraMensagem.test.js).
+export function formatarNumero(n) {
+  const d = String(n || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return d;
+}
+// Só o que vai para o servidor (sem campos da tela), para comparar com o que está salvo.
+export const limpo = (itens) => itens.map((i) => (i.tipo === 'midia'
+  ? { tipo: 'midia', midiaCaminho: i.midiaCaminho, mimetype: i.mimetype, nomeArquivo: i.nomeArquivo || '', legenda: i.legenda || '' }
+  : { tipo: 'texto', texto: i.texto || '' }));
+export const preenchidos = (itens) => itens.filter((i) => i.tipo === 'midia' || String(i.texto || '').trim());
+
+// Motivos dos botões bloqueados (puro).
+export function motivosDosBotoes({ itens, salvos, whatsapp, ocupado }) {
+  const mudou = JSON.stringify(limpo(preenchidos(itens))) !== JSON.stringify(limpo(salvos || []));
+  const vazio = preenchidos(itens).length === 0;
+  let salvar = null;
+  if (ocupado) salvar = 'Aguarde…';
+  else if (vazio && !(salvos || []).length) salvar = 'Escreva pelo menos uma mensagem.';
+  else if (!mudou) salvar = 'Nada novo para salvar.';
+  let teste = null;
+  if (ocupado) teste = 'Aguarde…';
+  else if (!whatsapp?.conectado) teste = 'Conecte o seu WhatsApp em Meu WhatsApp.';
+  else if (!whatsapp?.numeroTeste) teste = 'Salve o número de teste em Meu WhatsApp.';
+  else if (!(salvos || []).length) teste = 'Salve a mensagem antes do teste.';
+  else if (mudou) teste = 'Salve as mudanças antes do teste.';
+  return { salvar, teste, mudou };
+}
+
