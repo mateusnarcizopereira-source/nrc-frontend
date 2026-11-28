@@ -3,21 +3,21 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { estadoDoInterruptor } from '../utils/primeiraMensagemTela';
 
-// Acesso às telas da primeira mensagem (editor, corretor de teste e, com a chave ligada, corretores liberados). Uma consulta por
+// Acesso: liberado = telas (todo corretor e o editor); envioLiberado = envio para leads reais (só com a chave). Uma consulta por
 // sessão, sem chamada ao WhatsApp.
 let acessoPromessa = null;
-export function useAcessoPrimeiraMensagem(usuarioId) {
+export function useAcessoPrimeiraMensagem(usuarioId, campo = 'liberado') {
   const [liberado, setLiberado] = useState(false);
   useEffect(() => {
     if (!usuarioId) return undefined;
     let vivo = true;
     if (!acessoPromessa || acessoPromessa.usuarioId !== usuarioId) {
-      acessoPromessa = api.get('/primeira-mensagem/acesso').then((r) => Boolean(r.data?.liberado)).catch(() => false);
+      acessoPromessa = api.get('/primeira-mensagem/acesso').then((r) => r.data || {}).catch(() => ({}));
       acessoPromessa.usuarioId = usuarioId;
     }
-    acessoPromessa.then((v) => { if (vivo) setLiberado(v); });
+    acessoPromessa.then((v) => { if (vivo) setLiberado(Boolean(v[campo])); });
     return () => { vivo = false; };
-  }, [usuarioId]);
+  }, [usuarioId, campo]);
   return liberado;
 }
 
@@ -45,7 +45,8 @@ export default function IndicadorWhatsapp({ usuarioId }) {
 // Interruptor "WhatsApp ON / OFF" (Dashboard, ao lado do selo da fila). ON: o CRM envia a primeira mensagem; OFF: não envia,
 // sem desconectar o WhatsApp (os leads seguem a regra de sempre). A escolha fica na conta. Só para quem tem acesso.
 export function InterruptorWhatsapp({ usuarioId }) {
-  const liberado = useAcessoPrimeiraMensagem(usuarioId);
+  // Só para quem tem envio para leads liberado: com a chave desligada, um "ON" aqui enganaria.
+  const liberado = useAcessoPrimeiraMensagem(usuarioId, 'envioLiberado');
   const [info, setInfo] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   useEffect(() => {

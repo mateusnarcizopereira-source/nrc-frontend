@@ -69,3 +69,9 @@ test('interruptor WhatsApp ON/OFF: OFF cinza, ON conectado verde, ON desconectad
   assert.match(c, /api\.put\('\/meu-whatsapp\/envio', \{ ativo: !info\.envioAtivo \}\)/);
   assert.match(c, /Desconectado — reconectar/);
 });
+
+test('telas para todo corretor; o interruptor do Dashboard só para quem tem envio liberado', () => {
+  const c = ler('components/IndicadorWhatsapp.jsx');
+  assert.match(c, /setLiberado\(Boolean\(v\[campo\]\)\)/);
+  assert.match(c, /useAcessoPrimeiraMensagem\(usuarioId, 'envioLiberado'\)/);
+});
