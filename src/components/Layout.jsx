@@ -340,7 +340,9 @@ export default function Layout() {
   const borderBottom = { borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' };
   const alternarRecolhido = () => setRecolhido((v) => { gravarRecolhido(!v); return !v; });
   // Telas largas (três colunas) usam mais espaço que o padrão.
-  const larguraConteudo = location.pathname.startsWith('/primeira-mensagem') ? 'max-w-6xl' : 'max-w-3xl';
+  // O detalhe do lead usa a área toda ao lado do menu (ele mesmo limita a 1180 px e põe as margens).
+  const detalheDoLead = /^\/leads\/[^/]+\/?$/.test(location.pathname);
+  const larguraConteudo = location.pathname.startsWith('/primeira-mensagem') ? 'max-w-6xl px-4 md:px-6' : detalheDoLead ? 'max-w-none' : 'max-w-3xl px-4 md:px-6';
 
   const itens = itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem });
 
@@ -418,7 +420,7 @@ export default function Layout() {
 
       {/* ── Conteúdo principal ────────────────────────────── */}
       <main className="flex-1 overflow-y-auto pt-12 md:pt-0 pb-16 md:pb-0">
-        <div className={`${larguraConteudo} mx-auto px-4 md:px-6 py-6 md:py-8`}>
+        <div className={`${larguraConteudo} mx-auto py-6 md:py-8`}>
           <Outlet />
         </div>
       </main>

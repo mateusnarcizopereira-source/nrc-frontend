@@ -72,12 +72,9 @@ function fmtDataHora(iso) {
   return iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
 }
 
-// Full-bleed: escapa do max-w-3xl herdado do Layout (que deixava metade da
-// tela vazia à direita) sem tocar em Layout.jsx nem em nenhuma outra
-// página — só esta, que realmente precisa da largura pras duas colunas.
-// Seguro porque o shell do app (Layout) já usa h-screen overflow-hidden no
-// <body> — não existe scrollbar no documento pra 100vw ficar impreciso.
-const breakoutStyle = { width: '100vw', marginLeft: 'calc(50% - 50vw)', marginRight: 'calc(50% - 50vw)' };
+// Largura: o Layout libera a área inteira ao lado do menu lateral para esta tela (detalheDoLead). Antes ela "escapava"
+// com 100vw, o que no tablet jogava o conteúdo para baixo do menu.
+const breakoutStyle = { width: '100%' };
 
 // Botão "Enviar material" — abre o WhatsApp com o link do arquivo já
 // preenchido na mensagem, pro número do próprio lead. Só aparece pro
