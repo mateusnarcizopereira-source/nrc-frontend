@@ -116,38 +116,46 @@ function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMens
   return itens;
 }
 
-function NavItem({ to, icon, label, end = false, onClick, badge = 0 }) {
+function NavItem({ to, icon, label, end = false, onClick, badge = 0, recolhido = false, compacto = false }) {
   return (
     <NavLink
       to={to}
       end={end}
       onClick={onClick}
-      className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}`}
-      style={{ minHeight: '44px' }}
+      title={recolhido ? label : undefined}
+      aria-label={recolhido ? label : undefined}
+      className={({ isActive }) => `nav-link${isActive ? ' nav-link-active' : ''}${recolhido ? ' justify-center relative' : ''}`}
+      style={compacto ? { minHeight: '34px', padding: recolhido ? '6px 0' : '6px 10px', fontSize: '13px', gap: '10px' } : { minHeight: '44px' }}
     >
       <i className={`ti ti-${icon} text-[18px] flex-shrink-0`} aria-hidden="true" />
-      <span className="flex-1">{label}</span>
-      {badge > 0 && (
+      {!recolhido && <span className="flex-1 truncate">{label}</span>}
+      {badge > 0 && (recolhido ? (
+        <span className="absolute top-1 right-2 w-2 h-2 rounded-full" style={{ background: 'var(--accent)' }} aria-label={`${badge} pendentes`} />
+      ) : (
         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0"
           style={{ background: 'var(--accent)', color: '#fff', minWidth: '18px', textAlign: 'center' }}>
           {badge}
         </span>
-      )}
+      ))}
     </NavLink>
   );
 }
 
-function NavGroup({ label }) {
+function NavGroup({ label, recolhido = false, compacto = false }) {
+  if (recolhido) return <div className="mx-3 my-2" style={{ borderTop: '1px solid var(--border-color)' }} aria-hidden="true" />;
   return (
-    <p className="px-3 pt-5 pb-1 text-[10px] font-semibold uppercase tracking-widest select-none"
+    <p className={`px-3 ${compacto ? 'pt-3' : 'pt-5'} pb-1 text-[10px] font-semibold uppercase tracking-widest select-none`}
       style={{ color: 'var(--text-faint)' }}>
       {label}
     </p>
   );
 }
 
-// Menu mobile (overlay full-list) — inalterado na estrutura, só lê a lista nova.
-function SidebarNav({ itens, onItemClick }) {
+// Lista do menu (lateral do computador e gaveta do celular): todas as abas que o perfil já vê (itensNav), com os grupos.
+function SidebarNav({ itens: lista, onItemClick, recolhido = false, compacto = false }) {
+  // Abas sem grupo primeiro; depois cada grupo uma vez só, na ordem em que aparece (a lista por perfil é a mesma de sempre).
+  const grupos = [...new Set(lista.map((i) => i.grupo).filter(Boolean))];
+  const itens = [...lista.filter((i) => !i.grupo), ...grupos.flatMap((g) => lista.filter((i) => i.grupo === g))];
   let grupoAtual = null;
   return (
     <>
@@ -156,8 +164,8 @@ function SidebarNav({ itens, onItemClick }) {
         grupoAtual = item.grupo;
         return (
           <div key={item.to}>
-            {mudouGrupo && item.grupo && <NavGroup label={item.grupo} />}
-            <NavItem {...item} onClick={onItemClick} />
+            {mudouGrupo && item.grupo && <NavGroup label={item.grupo} recolhido={recolhido} compacto={compacto} />}
+            <NavItem {...item} onClick={onItemClick} recolhido={recolhido} compacto={compacto} />
           </div>
         );
       })}
@@ -165,85 +173,38 @@ function SidebarNav({ itens, onItemClick }) {
   );
 }
 
-// ─── Abas horizontais desktop + dropdown "Mais" ────────────────
-function TabItem({ to, icon, label, end = false, badge = 0 }) {
+// ─── Menu lateral fixo (computador) ─────────────────────────────
+// Ícone e nome de cada aba, todas à vista. Recolhe para só os ícones; a escolha fica no navegador.
+const CHAVE_RECOLHIDO = 'nrc_menu_recolhido';
+function lerRecolhido() { try { return localStorage.getItem(CHAVE_RECOLHIDO) === '1'; } catch { return false; } }
+function gravarRecolhido(v) { try { localStorage.setItem(CHAVE_RECOLHIDO, v ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta visita */ } }
+
+function MenuLateral({ itens, recolhido, onAlternar, modoSolo }) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => `tab-link${isActive ? ' tab-link-active' : ''}`}>
-      <i className={`ti ti-${icon} text-[16px]`} aria-hidden="true" />
-      {label}
-      {badge > 0 && (
-        <span className="text-[10px] font-bold px-1.5 rounded-full flex-shrink-0"
-          style={{ background: 'var(--accent)', color: '#fff', minWidth: '16px', textAlign: 'center' }}>
-          {badge}
-        </span>
-      )}
-    </NavLink>
-  );
-}
-
-function TopTabsNav({ itens }) {
-  const [aberto, setAberto] = useState(false);
-  const ref = useRef(null);
-  const location = useLocation();
-
-  useEffect(() => {
-    function fecharSeFora(e) { if (ref.current && !ref.current.contains(e.target)) setAberto(false); }
-    document.addEventListener('mousedown', fecharSeFora);
-    return () => document.removeEventListener('mousedown', fecharSeFora);
-  }, []);
-  useEffect(() => setAberto(false), [location.pathname]);
-
-  const primarios = itens.filter((i) => !i.grupo);
-  const noMais = itens.filter((i) => i.grupo);
-  const algumAtivoNoMais = noMais.some((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
-
-  let grupoAtual = null;
-  return (
-    <nav className="flex items-stretch gap-1 min-w-0">
-      <div className="flex items-stretch gap-1 overflow-x-auto min-w-0">
-        {primarios.map((item) => <TabItem key={item.to} {...item} />)}
+    <aside className="hidden md:flex flex-col flex-shrink-0 h-screen" data-menu-lateral
+      style={{ width: recolhido ? 64 : 232, background: 'var(--surface)', borderRight: '1px solid rgba(var(--ink-rgb), 0.06)', transition: 'width 0.15s' }}>
+      <div className={`flex items-center gap-2.5 flex-shrink-0 ${recolhido ? 'justify-center' : 'px-4'}`} style={{ height: 56, borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' }}>
+        <img src={logoIcon} alt="" className="w-7 h-7" />
+        {!recolhido && (
+          <div className="min-w-0">
+            <p className="font-semibold text-sm leading-none tracking-widest" style={{ color: 'var(--text)' }}>NRC</p>
+            <p className="text-[9px] mt-0.5 uppercase tracking-widest" style={{ color: 'var(--text-faint)' }}>Empyrus</p>
+          </div>
+        )}
+        {!recolhido && modoSolo && (
+          <span className="ml-auto text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ background: 'rgba(var(--accent-rgb), 0.10)', color: 'var(--accent)' }}>Solo</span>
+        )}
       </div>
-
-      {noMais.length > 0 && (
-        <div className="relative flex-shrink-0" ref={ref}>
-          <button
-            onClick={() => setAberto((v) => !v)}
-            className={`tab-link${algumAtivoNoMais ? ' tab-link-active' : ''}`}
-            style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-          >
-            <i className="ti ti-dots text-[16px]" aria-hidden="true" />
-            Mais
-            <i className={`ti ti-chevron-down text-[14px] transition-transform ${aberto ? 'rotate-180' : ''}`} aria-hidden="true" />
-          </button>
-
-          {aberto && (
-            <div
-              className="absolute right-0 top-full mt-1 py-2 z-50"
-              style={{
-                background: 'var(--surface)',
-                border: '1px solid rgba(var(--ink-rgb), 0.08)',
-                borderRadius: '4px',
-                boxShadow: '0 8px 24px rgba(var(--ink-rgb), 0.12)',
-                minWidth: '220px',
-              }}
-            >
-              {noMais.map((item) => {
-                const mudouGrupo = item.grupo !== grupoAtual;
-                grupoAtual = item.grupo;
-                return (
-                  <div key={item.to}>
-                    {mudouGrupo && <NavGroup label={item.grupo} />}
-                    <div className="px-2">
-                      <NavItem {...item} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-    </nav>
+      <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5" aria-label="Menu principal">
+        <SidebarNav itens={itens} recolhido={recolhido} compacto />
+      </nav>
+      <button onClick={onAlternar} className={`flex items-center gap-2 text-xs flex-shrink-0 ${recolhido ? 'justify-center' : 'px-4'}`}
+        style={{ height: 40, color: 'var(--text-muted)', borderTop: '1px solid rgba(var(--ink-rgb), 0.06)', background: 'none' }}
+        title={recolhido ? 'Mostrar os nomes' : 'Recolher o menu'} aria-label={recolhido ? 'Mostrar os nomes do menu' : 'Recolher o menu'} data-recolher-menu>
+        <i className={`ti ${recolhido ? 'ti-layout-sidebar-left-expand' : 'ti-layout-sidebar-left-collapse'} text-[18px]`} aria-hidden="true" />
+        {!recolhido && 'Recolher menu'}
+      </button>
+    </aside>
   );
 }
 
@@ -358,6 +319,10 @@ export default function Layout() {
   const location = useLocation();
   const [menuAberto, setMenuAberto] = useState(false);
   const [tarefasAtrasadas, setTarefasAtrasadas] = useState(0);
+  const [recolhido, setRecolhido] = useState(lerRecolhido);
+  const primeiraMensagem = useAcessoPrimeiraMensagem(usuario?.id);
+  // Fecha a gaveta do celular ao trocar de tela.
+  useEffect(() => { setMenuAberto(false); }, [location.pathname]);
 
   // Badge de tarefas atrasadas — atualiza ao navegar (Fase 4 traz tempo real).
   useEffect(() => {
@@ -373,8 +338,10 @@ export default function Layout() {
   if (usuario?.precisaTrocarSenha) return <TrocarSenha />;
 
   const borderBottom = { borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' };
+  const alternarRecolhido = () => setRecolhido((v) => { gravarRecolhido(!v); return !v; });
+  // Telas largas (três colunas) usam mais espaço que o padrão.
+  const larguraConteudo = location.pathname.startsWith('/primeira-mensagem') ? 'max-w-6xl' : 'max-w-3xl';
 
-  const primeiraMensagem = useAcessoPrimeiraMensagem(usuario?.id);
   const itens = itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem });
 
   // Verifica rota ativa para bottom nav
@@ -384,40 +351,28 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
+    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
+      <MenuLateral itens={itens} recolhido={recolhido} onAlternar={alternarRecolhido} modoSolo={modoSolo} />
 
-      {/* ── Topbar desktop (abas horizontais no lugar da sidebar) ── */}
-      <header className="hidden md:flex items-center gap-6 px-6 flex-shrink-0" style={{ height: '60px', background: 'var(--surface)', ...borderBottom }}>
-        <div className="flex items-center gap-2.5 flex-shrink-0">
-          <img src={logoIcon} alt="" className="w-7 h-7" />
-          <div>
-            <p className="font-semibold text-sm leading-none tracking-widest" style={{ color: 'var(--text)' }}>NRC</p>
-            <p className="text-[9px] mt-0.5 uppercase tracking-widest" style={{ color: 'var(--text-faint)' }}>Empyrus</p>
-          </div>
-        </div>
-
-        <TopTabsNav itens={itens} />
-
-        <div className="ml-auto flex items-center gap-3 flex-shrink-0">
-          {modoSolo && (
-            <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded"
-              style={{ background: 'rgba(var(--accent-rgb), 0.10)', color: 'var(--accent)' }}>
-              Solo
-            </span>
-          )}
-          <PausaRecebimento />
-          {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 56, right: 100 }} />}
-          <div className="w-px h-6" style={{ background: 'rgba(var(--ink-rgb), 0.08)' }} />
-          <AvatarMenu usuario={usuario} onLogout={handleLogout} />
-        </div>
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      {/* ── Topo do computador: só o sino e o menu do usuário ── */}
+      <header className="hidden md:flex items-center justify-end gap-3 px-6 flex-shrink-0" style={{ height: 56, background: 'var(--surface)', ...borderBottom }}>
+        <PausaRecebimento />
+        {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 100 }} />}
+        <div className="w-px h-6" style={{ background: 'rgba(var(--ink-rgb), 0.08)' }} />
+        <AvatarMenu usuario={usuario} onLogout={handleLogout} />
       </header>
 
-      {/* ── Top bar mobile (slim, sem hamburguer) ─────────── */}
+      {/* ── Topo do celular: ícone do menu (abre a gaveta), logo e sino ── */}
       <div
-        className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center px-4 h-12"
+        className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center px-2 h-12"
         style={{ background: 'var(--surface)', borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' }}
       >
-        <img src={logoIcon} alt="" className="w-6 h-6 mr-2.5" />
+        <button onClick={() => setMenuAberto((v) => !v)} className="w-10 h-10 flex items-center justify-center" aria-label={menuAberto ? 'Fechar o menu' : 'Abrir o menu'} aria-expanded={menuAberto} data-abrir-menu
+          style={{ background: 'none', border: 'none', color: menuAberto ? 'var(--accent-hover)' : 'var(--text-secondary)' }}>
+          <i className={`ti ${menuAberto ? 'ti-x' : 'ti-menu-2'} text-[22px]`} aria-hidden="true" />
+        </button>
+        <img src={logoIcon} alt="" className="w-6 h-6 mr-2.5 ml-1" />
         <span className="font-semibold text-sm tracking-widest" style={{ color: 'var(--text)' }}>NRC</span>
         {modoSolo && (
           <span className="ml-2 text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded"
@@ -425,13 +380,13 @@ export default function Layout() {
             Solo
           </span>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 pr-2">
           <PausaRecebimento compacto />
           {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />}
         </div>
       </div>
 
-      {/* ── Sidebar overlay mobile (aberta via bottom nav "Menu") ── */}
+      {/* ── Gaveta do celular (aberta pelo ícone de menu no topo) ── */}
       {menuAberto && (
         <div className="md:hidden fixed inset-0 z-30" style={{ background: 'rgba(0,0,0,0.5)' }}
           onClick={() => setMenuAberto(false)}>
@@ -465,7 +420,7 @@ export default function Layout() {
 
       {/* ── Conteúdo principal ────────────────────────────── */}
       <main className="flex-1 overflow-y-auto pt-12 md:pt-0 pb-16 md:pb-0">
-        <div className="max-w-3xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        <div className={`${larguraConteudo} mx-auto px-4 md:px-6 py-6 md:py-8`}>
           <Outlet />
         </div>
       </main>
@@ -504,22 +459,8 @@ export default function Layout() {
           );
         })}
 
-        {/* Botão Menu — abre sidebar overlay */}
-        <button
-          onClick={() => setMenuAberto(true)}
-          className="flex-1 flex flex-col items-center justify-center gap-0.5 h-full transition-colors"
-          style={{ background: 'none', border: 'none' }}
-        >
-          <i
-            className="ti ti-menu-2 text-[20px]"
-            style={{ color: menuAberto ? 'var(--accent-hover)' : 'var(--text-muted)' }}
-            aria-hidden="true"
-          />
-          <span className="text-[10px] font-medium" style={{ color: menuAberto ? 'var(--accent-hover)' : 'var(--text-muted)' }}>
-            Menu
-          </span>
-        </button>
       </nav>
+      </div>
     </div>
   );
 }
