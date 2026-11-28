@@ -9,6 +9,7 @@ const ICONE = {
   lead_retorno:    'repeat',          // quem já era lead preencheu o formulário de novo
   lead_prazo:      'hourglass-high',  // faltam 5 min para o lead rodar
   pausa_encerrada: 'player-play',     // a pausa no recebimento terminou sozinha
+  lead_reativado:  'arrow-back-up',   // lead descartado reativado pelo editor
   pm_nao_enviada:  'message-off',     // a primeira mensagem automática não saiu (com o motivo)
   whatsapp_desconectado: 'plug-connected-x', // o WhatsApp do corretor caiu
   alerta_sistema:  'alert-triangle',  // algo do sistema parou (ex.: leitura do grupo de leads do WhatsApp)

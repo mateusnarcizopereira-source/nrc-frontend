@@ -2,11 +2,17 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import ContatoOculto from '../components/ContatoOculto';
+import ReativarLeadModal from '../components/ReativarLeadModal';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function LeadsDescartados() {
   const [leads, setLeads] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState('');
+  const { usuario } = useAuth();
+  const ehEditor = usuario?.perfil === 'editor'; // só o editor reativa (o servidor também recusa os outros)
+  const [reativando, setReativando] = useState(null);
+  const [aviso, setAviso] = useState('');
 
   useEffect(() => {
     api.get('/leads-descartados').then((r) => setLeads(r.data)).finally(() => setCarregando(false));
@@ -26,6 +32,12 @@ export default function LeadsDescartados() {
           {filtrados.length} lead{filtrados.length !== 1 ? 's' : ''} descartado{filtrados.length !== 1 ? 's' : ''}
         </p>
       </div>
+
+      {aviso && <p className="text-sm" style={{ color: 'var(--success)' }}>{aviso}</p>}
+      {reativando && (
+        <ReativarLeadModal lead={reativando} onFechar={() => setReativando(null)}
+          onReativado={(id) => { setLeads((l) => l.filter((x) => x.id !== id)); setAviso(`${reativando.nome} foi reativado e voltou para Tentando contato.`); setReativando(null); }} />
+      )}
 
       <input
         className="input max-w-xs"
@@ -90,8 +102,14 @@ export default function LeadsDescartados() {
                     )}
                   </div>
                 </div>
-                <div className="text-xs whitespace-nowrap" style={{ color: 'var(--text-faint)' }}>
-                  {new Date(lead.criadoEm).toLocaleDateString('pt-BR')}
+                <div className="flex flex-col items-end gap-2">
+                  <span className="text-xs whitespace-nowrap" style={{ color: 'var(--text-faint)' }}>{new Date(lead.criadoEm).toLocaleDateString('pt-BR')}</span>
+                  {ehEditor && (
+                    <button type="button" className="btn-secondary text-xs whitespace-nowrap" data-reativar
+                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAviso(''); setReativando(lead); }}>
+                      <i className="ti ti-arrow-back-up mr-1" aria-hidden="true" />Reativar lead
+                    </button>
+                  )}
                 </div>
               </div>
             </Link>
