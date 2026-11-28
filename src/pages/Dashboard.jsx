@@ -10,7 +10,7 @@ import { aplicarLeadNovo, aplicarLeadAtualizado } from '../utils/leadsTempoReal'
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 import { contaComoVisita } from '../utils/estagios';
 import PausaRecebimento from '../components/PausaRecebimento';
-import IndicadorWhatsapp from '../components/IndicadorWhatsapp';
+import { InterruptorWhatsapp } from '../components/IndicadorWhatsapp';
 
 function iniciais(nome) {
   return nome?.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase() || '?';
@@ -220,7 +220,7 @@ export default function Dashboard() {
             <div className="flex flex-wrap items-center justify-end gap-2" data-faixa-fila>
               <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} />
               <PausaRecebimento />
-              <IndicadorWhatsapp usuarioId={usuario?.id} />
+              <InterruptorWhatsapp usuarioId={usuario?.id} />
             </div>
             {presencaErro && (
               <p className="text-xs" style={{ color: 'var(--accent-hover)' }}>{presencaErro}</p>

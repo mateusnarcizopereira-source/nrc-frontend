@@ -28,3 +28,9 @@ export function motivosDosBotoes({ itens, salvos, whatsapp, ocupado }) {
   return { salvar, teste, mudou };
 }
 
+
+// Estado do interruptor (puro): 'off' (cinza), 'on' (verde, conectado) ou 'reconectar' (vermelho: ON, mas desconectado).
+export function estadoDoInterruptor({ envioAtivo, conectado }) {
+  if (!envioAtivo) return 'off';
+  return conectado ? 'on' : 'reconectar';
+}

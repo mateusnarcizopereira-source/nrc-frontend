@@ -59,3 +59,13 @@ test('tela: faixa do WhatsApp, lista com Configurada/Falta configurar, cartões 
   assert.match(t, /Ver como fica/);
   assert.match(t, /el\.setSelectionRange\(ini \+ v\.length, ini \+ v\.length\)/); // variável no ponto do cursor
 });
+
+test('interruptor WhatsApp ON/OFF: OFF cinza, ON conectado verde, ON desconectado pede reconectar', async () => {
+  const { estadoDoInterruptor } = await import('./primeiraMensagemTela.js');
+  assert.equal(estadoDoInterruptor({ envioAtivo: false, conectado: true }), 'off');
+  assert.equal(estadoDoInterruptor({ envioAtivo: true, conectado: true }), 'on');
+  assert.equal(estadoDoInterruptor({ envioAtivo: true, conectado: false }), 'reconectar');
+  const c = ler('components/IndicadorWhatsapp.jsx');
+  assert.match(c, /api\.put\('\/meu-whatsapp\/envio', \{ ativo: !info\.envioAtivo \}\)/);
+  assert.match(c, /Desconectado — reconectar/);
+});
