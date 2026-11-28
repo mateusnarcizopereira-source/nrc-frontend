@@ -94,7 +94,7 @@ export default function OperadorFila() {
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>Fila</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2"><PausaRecebimento /><IndicadorWhatsapp usuarioId={usuario?.id} /></div>
+          <div className="mt-2 flex flex-wrap items-center gap-2"><IndicadorWhatsapp usuarioId={usuario?.id} /></div>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
             {sorteada
               ? 'Ordem sorteada às ' + fmtHora(dados.sorteadoEm) + ' — vale o dia todo'
@@ -195,6 +195,8 @@ export default function OperadorFila() {
                           <span style={{ color: c.perdidosHoje > 0 ? 'var(--warning)' : undefined }}> · Perdidos hoje: {c.perdidosHoje}</span>
                         )}
                       </p>
+                      {/* A própria linha do corretor: pausa no recebimento junto da posição dele. */}
+                      {c.corretorId === usuario?.id && <div className="mt-1.5"><PausaRecebimento /></div>}
                     </div>
 
                     {ehEditor && (

@@ -8,16 +8,27 @@ import { dirname, join } from 'node:path';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ler = (f) => readFileSync(join(SRC, f), 'utf8').replace(/\r\n/g, '\n');
 
-test('botão de pausa: só para corretor, no topo (desktop e celular) e na tela da Fila', () => {
+test('botão de pausa: só para corretor; fora do topo; ao lado do selo da fila no Dashboard e na linha do corretor na Fila', () => {
   const b = ler('components/PausaRecebimento.jsx');
   assert.match(b, /const ehCorretor = usuario\?\.perfil === 'corretor';/);
   assert.match(b, /if \(!ehCorretor\) return null;/);
   assert.match(b, /api\.delete\('\/pausa-recebimento'\)/);
   assert.match(b, /api\.post\('\/pausa-recebimento'\)/);
-  const l = ler('components/Layout.jsx');
-  assert.match(l, /<PausaRecebimento \/>/);
-  assert.match(l, /<PausaRecebimento compacto \/>/);
-  assert.match(ler('pages/OperadorFila.jsx'), /<PausaRecebimento \/>/);
+  assert.match(b, /'Entrar em pausa'/);
+  assert.match(b, /`Pausado · \$\{minutosRestantes\(usuario\.pausaRecebimento\.ate\)\} min · Voltar a receber`/);
+  assert.doesNotMatch(ler('components/Layout.jsx'), /PausaRecebimento/);
+  assert.match(ler('pages/Dashboard.jsx'), /<BotaoPresenca [^\n]*\/>\n\s+<PausaRecebimento \/>\n\s+<IndicadorWhatsapp usuarioId=\{usuario\?\.id\} \/>/);
+  assert.match(ler('pages/OperadorFila.jsx'), /\{c\.corretorId === usuario\?\.id && <div className="mt-1\.5"><PausaRecebimento \/><\/div>\}/);
+});
+
+test('contagem regressiva da pausa: minutos que faltam, arredondando para cima', () => {
+  const fonte = ler('components/PausaRecebimento.jsx').match(/export const minutosRestantes = (\(ate, agora = Date\.now\(\)\) => .*?);\n/);
+  assert.ok(fonte, 'minutosRestantes exportada');
+  const minutosRestantes = new Function(`return ${fonte[1]}`)(); // a mesma expressão do componente
+  const agora = Date.parse('2026-11-28T13:00:00Z');
+  assert.equal(minutosRestantes('2026-11-28T13:37:00Z', agora), 37);
+  assert.equal(minutosRestantes('2026-11-28T13:00:30Z', agora), 1);
+  assert.equal(minutosRestantes('2026-11-28T12:59:00Z', agora), 0);
 });
 
 test('tela da Fila marca "Em pausa" para todos que veem a fila', () => {

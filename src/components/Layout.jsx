@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import SinoNotificacoes from './SinoNotificacoes';
 import { ehParceiro } from '../utils/parceiro';
-import PausaRecebimento from './PausaRecebimento';
+
 import TrocarSenha from '../pages/TrocarSenha';
 import Avatar from './Avatar';
 import logoIcon from '../assets/logo-nrc-icon.svg';
@@ -357,7 +357,6 @@ export default function Layout() {
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
       {/* ── Topo do computador: só o sino e o menu do usuário ── */}
       <header className="hidden md:flex items-center justify-end gap-3 px-6 flex-shrink-0" style={{ height: 56, background: 'var(--surface)', ...borderBottom }}>
-        <PausaRecebimento />
         {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 100 }} />}
         <div className="w-px h-6" style={{ background: 'rgba(var(--ink-rgb), 0.08)' }} />
         <AvatarMenu usuario={usuario} onLogout={handleLogout} />
@@ -381,7 +380,6 @@ export default function Layout() {
           </span>
         )}
         <div className="ml-auto flex items-center gap-2 pr-2">
-          <PausaRecebimento compacto />
           {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />}
         </div>
       </div>

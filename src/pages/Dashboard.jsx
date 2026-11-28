@@ -9,6 +9,8 @@ import { GraficoFunil, GraficoOrigem } from '../components/DashboardCharts';
 import { aplicarLeadNovo, aplicarLeadAtualizado } from '../utils/leadsTempoReal';
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 import { contaComoVisita } from '../utils/estagios';
+import PausaRecebimento from '../components/PausaRecebimento';
+import IndicadorWhatsapp from '../components/IndicadorWhatsapp';
 
 function iniciais(nome) {
   return nome?.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase() || '?';
@@ -214,7 +216,12 @@ export default function Dashboard() {
         </div>
         {usuario?.perfil === 'corretor' && (
           <div className="flex flex-col items-end gap-1">
-            <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} />
+            {/* Selo da fila, pausa no recebimento e o WhatsApp do corretor, lado a lado. */}
+            <div className="flex flex-wrap items-center justify-end gap-2" data-faixa-fila>
+              <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} />
+              <PausaRecebimento />
+              <IndicadorWhatsapp usuarioId={usuario?.id} />
+            </div>
             {presencaErro && (
               <p className="text-xs" style={{ color: 'var(--accent-hover)' }}>{presencaErro}</p>
             )}
