@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import RelatorioDescarte from '../components/RelatorioDescarte';
 import RelatorioFunil from '../components/RelatorioFunil';
+import RelatorioPerdidos from '../components/RelatorioPerdidos';
+import { useAuth } from '../contexts/AuthContext';
 
 // Modelo atual de 7 estágios (leadService.js). 'venda_finalizada' é a única
 // etapa que corresponde ao antigo 'fechado'; o antigo 'perdido' não é mais um
@@ -10,6 +12,7 @@ import RelatorioFunil from '../components/RelatorioFunil';
 export default function Relatorios() {
   const [leads, setLeads] = useState([]);
   const [descartados, setDescartados] = useState([]);
+  const { usuario } = useAuth();
 
   useEffect(() => {
     api.get('/leads').then((r) => setLeads(r.data));
@@ -111,6 +114,7 @@ export default function Relatorios() {
         </div>
       </div>
 
+      {usuario?.perfil === 'editor' && <RelatorioPerdidos />}
       <RelatorioFunil />
       <RelatorioDescarte />
     </div>
