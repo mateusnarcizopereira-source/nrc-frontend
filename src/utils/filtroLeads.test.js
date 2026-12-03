@@ -33,5 +33,5 @@ test('bloqueio: com o bloqueio ligado e abaixo da meta, o botão de entrar na fi
   const d = ler('pages/Dashboard.jsx');
   assert.match(d, /travado=\{taxa\?\.bloqueio && taxa\.abaixoDaMeta \? taxa : null\}/);
   assert.match(d, /if \(!presente && podeClicar && travado\) \{/);
-  assert.match(d, /Atualize sua carteira para entrar na fila — faltam \{travado\.faltam\} lead/);
+  assert.match(d, /Atualize sua carteira para entrar na fila — \{travado\.faltam === 1 \? 'falta 1 lead' : `faltam \$\{travado\.faltam\} leads`\}/);
 });

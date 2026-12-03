@@ -47,7 +47,7 @@ function BotaoPresenca({ presencaInfo, loading, onToggle, travado = null }) {
         style={{ minHeight: '32px', borderRadius: '999px', background: 'rgba(var(--accent-rgb), 0.08)', color: 'var(--erro, var(--accent-hover))', border: '1px solid currentColor', cursor: 'not-allowed' }}
         className="inline-flex items-center gap-1.5 px-3 py-1 font-medium text-xs">
         <i className="ti ti-lock text-[14px] flex-shrink-0" aria-hidden="true" />
-        Atualize sua carteira para entrar na fila — faltam {travado.faltam} lead{travado.faltam === 1 ? '' : 's'}
+        Atualize sua carteira para entrar na fila — {travado.faltam === 1 ? 'falta 1 lead' : `faltam ${travado.faltam} leads`}
       </span>
     );
   }

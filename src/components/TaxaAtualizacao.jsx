@@ -16,7 +16,7 @@ export default function TaxaAtualizacao({ taxa }) {
         <div className="absolute top-0 bottom-0 w-0.5" style={{ left: `${meta}%`, background: 'var(--text-secondary)' }} aria-hidden="true" title={`Meta ${meta}%`} />
       </div>
       <p className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
-        {atualizados}/{ativos} atualizados · meta {meta}% · {abaixo ? <strong style={{ color: cor }}>faltam {faltam} lead{faltam === 1 ? '' : 's'}</strong> : 'meta atingida'}
+        {atualizados}/{ativos} atualizados · meta {meta}% · {abaixo ? <strong style={{ color: cor }}>{faltam === 1 ? 'falta 1 lead' : `faltam ${faltam} leads`}</strong> : 'meta atingida'}
       </p>
     </div>
   );
