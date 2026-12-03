@@ -83,3 +83,45 @@ export function InterruptorWhatsapp({ usuarioId }) {
     </span>
   );
 }
+
+// Bloco "WhatsApp" do Dashboard: bolinha (verde conectado / vermelho desconectado), "Conectado"/"Desconectado" e a chave ON/OFF
+// do envio automático (só para quem tem envio liberado). Desconectado leva à tela de conexão.
+export function BlocoWhatsapp({ usuarioId, envioLiberado = false }) {
+  const liberado = useAcessoPrimeiraMensagem(usuarioId);
+  const [info, setInfo] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    if (!liberado) return undefined;
+    let vivo = true;
+    api.get('/meu-whatsapp').then((r) => { if (vivo) setInfo(r.data); }).catch(() => { if (vivo) setInfo({ erro: true }); });
+    return () => { vivo = false; };
+  }, [liberado]);
+  if (!liberado) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>—</p>;
+  if (!info) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Consultando…</p>;
+  const conectado = info.conectado === true;
+  async function alternar() {
+    setOcupado(true);
+    try { const r = await api.put('/meu-whatsapp/envio', { ativo: !info.envioAtivo }); setInfo((i) => ({ ...i, envioAtivo: r.data.envioAtivo })); }
+    catch { /* mantém */ }
+    setOcupado(false);
+  }
+  const cor = conectado ? 'var(--success)' : 'var(--erro, var(--accent-hover))';
+  return (
+    <div className="space-y-2.5" data-bloco-whatsapp-estado={conectado ? 'conectado' : 'desconectado'}>
+      <div className="flex items-center gap-2">
+        <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: cor }} aria-hidden="true" />
+        <span className="text-lg font-bold" style={{ color: cor }}>{info.erro ? 'Indisponível' : conectado ? 'Conectado' : 'Desconectado'}</span>
+        {!conectado && <Link to="/meu-whatsapp" className="ml-auto text-xs underline" style={{ color: 'var(--text-secondary)' }}>Conectar</Link>}
+      </div>
+      {envioLiberado && !info.erro && (
+        <label className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+          <button type="button" role="switch" aria-checked={info.envioAtivo} onClick={alternar} disabled={ocupado}
+            className="relative inline-flex items-center rounded-full flex-shrink-0" style={{ width: 36, height: 20, background: info.envioAtivo ? 'var(--success)' : 'rgba(var(--ink-rgb), 0.25)', opacity: ocupado ? 0.6 : 1 }}>
+            <span className="absolute rounded-full" style={{ width: 16, height: 16, top: 2, left: info.envioAtivo ? 18 : 2, background: '#fff', transition: 'left 0.15s' }} />
+          </button>
+          Envio automático {info.envioAtivo ? 'ON' : 'OFF'}
+        </label>
+      )}
+    </div>
+  );
+}

@@ -11,7 +11,7 @@ export const minutosRestantes = (ate, agora = Date.now()) => Math.max(0, Math.ce
 
 let conferiuNestaSessao = false;
 
-export default function PausaRecebimento() {
+export default function PausaRecebimento({ rotulo = 'Entrar em pausa' }) {
   const { usuario, atualizarPausa } = useAuth();
   const [ocupado, setOcupado] = useState(false);
   const [erro, setErro] = useState('');
@@ -54,7 +54,7 @@ export default function PausaRecebimento() {
         className="inline-flex items-center gap-1.5 px-3 font-medium text-xs whitespace-nowrap"
         style={{ height: '32px', borderRadius: '999px', ...estilo, opacity: ocupado ? 0.6 : 1 }}>
         <i className={`ti ti-${pausado ? 'player-play' : 'player-pause'} text-[14px]`} aria-hidden="true" />
-        {pausado ? `Pausado · ${minutosRestantes(usuario.pausaRecebimento.ate)} min · Voltar a receber` : 'Entrar em pausa'}
+        {pausado ? `Pausado · ${minutosRestantes(usuario.pausaRecebimento.ate)} min · Voltar a receber` : rotulo}
       </button>
       {erro && <span className="text-[11px]" style={{ color: 'var(--accent-hover)' }}>{erro}</span>}
     </div>

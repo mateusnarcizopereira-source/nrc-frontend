@@ -10,7 +10,7 @@ import { aplicarLeadNovo, aplicarLeadAtualizado } from '../utils/leadsTempoReal'
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 import { contaComoVisita } from '../utils/estagios';
 import PausaRecebimento from '../components/PausaRecebimento';
-import IndicadorWhatsapp, { InterruptorWhatsapp, useAcessoPrimeiraMensagem } from '../components/IndicadorWhatsapp';
+import { BlocoWhatsapp, useAcessoPrimeiraMensagem } from '../components/IndicadorWhatsapp';
 import TaxaAtualizacao from '../components/TaxaAtualizacao';
 
 function iniciais(nome) {
@@ -39,60 +39,51 @@ function BotaoPresenca({ presencaInfo, loading, onToggle, travado = null }) {
   const [hover, setHover] = useState(false);
   const presente = Boolean(presencaInfo);
   const podeClicar = dentroDaJanelaCheckin();
+  const base = 'w-full inline-flex items-center justify-center gap-2 px-4 font-semibold text-sm rounded-lg';
+  const alto = { minHeight: '44px' };
+  const verde = { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)', border: '1px solid rgba(var(--success-rgb), 0.35)' };
+  const cinza = { background: 'var(--surface-2)', color: 'var(--text-faint)', border: '1px solid var(--border-color)' };
 
-  // Bloqueio por taxa de atualização (só na hora de entrar; quem já está na fila não sai).
+  // Bloqueio por taxa de atualização (só na hora de entrar; quem já está na fila não sai): cinza com cadeado + aviso embaixo.
   if (!presente && podeClicar && travado) {
     return (
-      <span data-fila-travada title="O editor ligou o bloqueio: abaixo da meta de atualização não dá para entrar na fila."
-        style={{ minHeight: '32px', borderRadius: '999px', background: 'rgba(var(--accent-rgb), 0.08)', color: 'var(--erro, var(--accent-hover))', border: '1px solid currentColor', cursor: 'not-allowed' }}
-        className="inline-flex items-center gap-1.5 px-3 py-1 font-medium text-xs">
-        <i className="ti ti-lock text-[14px] flex-shrink-0" aria-hidden="true" />
-        Atualize sua carteira para entrar na fila — {travado.faltam === 1 ? 'falta 1 lead' : `faltam ${travado.faltam} leads`}
-      </span>
+      <div className="space-y-1.5">
+        <button type="button" disabled data-fila-travada className={base} style={{ ...alto, ...cinza, cursor: 'not-allowed' }}
+          title="O editor ligou o bloqueio: abaixo da meta de atualização não dá para entrar na fila.">
+          <i className="ti ti-lock text-[16px]" aria-hidden="true" /> Entrar na fila
+        </button>
+        <p className="text-xs" style={{ color: 'var(--erro, var(--accent-hover))' }}>
+          Atualize sua carteira para entrar na fila — {travado.faltam === 1 ? 'falta 1 lead' : `faltam ${travado.faltam} leads`}
+        </p>
+      </div>
     );
   }
 
   if (!podeClicar) {
     const mensagem = presente
-      ? `Na fila · desde ${fmtHora(presencaInfo.horaCheckIn)}`
+      ? `Na fila desde ${fmtHora(presencaInfo.horaCheckIn)}`
       : (checkinAindaNaoAbriu() ? 'Check-in abre às 09:00' : 'Check-in encerrado às 09:59');
     const titulo = presente
       ? 'A fila de hoje já fechou — fale com o administrador pra sair.'
       : (checkinAindaNaoAbriu() ? 'Check-in abre às 09:00.' : 'Check-in encerrado às 09:59. Fale com o administrador.');
-    const estiloInfo = presente
-      ? { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)', border: '1px solid rgba(var(--success-rgb), 0.25)' }
-      : { background: 'var(--surface-2)', color: 'var(--text-faint)', border: '1px solid var(--border-color)' };
     return (
-      <span
-        title={titulo}
-        style={{ height: '32px', borderRadius: '999px', ...estiloInfo, cursor: 'default' }}
-        className="inline-flex items-center gap-1.5 px-3 font-medium text-xs whitespace-nowrap"
-      >
-        <i className={`ti ${presente ? 'ti-circle-check' : 'ti-lock'} text-[14px] flex-shrink-0`} aria-hidden="true" />
+      <span title={titulo} className={base} style={{ ...alto, ...(presente ? verde : cinza), cursor: 'default' }}>
+        <i className={`ti ${presente ? 'ti-circle-check' : 'ti-lock'} text-[16px]`} aria-hidden="true" />
         {mensagem}
       </span>
     );
   }
 
-  const estilo = presente
-    ? { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)', border: '1px solid rgba(var(--success-rgb), 0.25)' }
-    : { background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border-color)' };
-
   let texto;
   if (loading) texto = 'Atualizando...';
-  else if (presente) texto = hover ? 'Sair da fila' : `Na fila · desde ${fmtHora(presencaInfo.horaCheckIn)}`;
+  else if (presente) texto = hover ? 'Sair da fila' : `Na fila desde ${fmtHora(presencaInfo.horaCheckIn)}`;
   else texto = 'Entrar na fila';
+  const estilo = presente ? verde : { background: 'var(--accent)', color: '#fff', border: '1px solid var(--accent)' };
 
   return (
-    <button
-      onClick={onToggle}
-      disabled={loading}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{ height: '32px', borderRadius: '999px', ...estilo, transition: 'background-color 0.15s, color 0.15s, border-color 0.15s' }}
-      className="inline-flex items-center gap-1.5 px-3 font-medium text-xs whitespace-nowrap"
-    >
-      <i className={`ti ${presente ? (hover ? 'ti-logout' : 'ti-circle-check') : 'ti-clock'} text-[14px] flex-shrink-0`} aria-hidden="true" />
+    <button onClick={onToggle} disabled={loading} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      className={base} style={{ ...alto, ...estilo, transition: 'background-color 0.15s, color 0.15s, border-color 0.15s' }}>
+      <i className={`ti ${presente ? (hover ? 'ti-logout' : 'ti-circle-check') : 'ti-clock'} text-[16px]`} aria-hidden="true" />
       {texto}
     </button>
   );
@@ -234,25 +225,26 @@ export default function Dashboard() {
           </h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Resumo de hoje</p>
         </div>
-        {usuario?.perfil === 'corretor' && (
-          // Um card só, no canto: WhatsApp, entrar na fila e pausa; a taxa de atualização logo abaixo.
-          <div className="card p-3 space-y-2.5 w-full sm:w-auto sm:min-w-[300px] sm:max-w-[360px]" data-card-fila>
-            <div className="flex flex-wrap items-center gap-2" data-faixa-fila>
-              {envioLiberado ? <InterruptorWhatsapp usuarioId={usuario?.id} /> : <IndicadorWhatsapp usuarioId={usuario?.id} />}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} travado={taxa?.bloqueio && taxa.abaixoDaMeta ? taxa : null} />
-              <PausaRecebimento />
-            </div>
-            {presencaErro && (
-              <p className="text-xs" style={{ color: 'var(--accent-hover)' }}>{presencaErro}</p>
-            )}
-            <div className="pt-2" style={{ borderTop: '1px solid var(--border-color)' }}>
-              <TaxaAtualizacao taxa={taxa} />
-            </div>
-          </div>
-        )}
       </div>
+
+      {/* Faixa do corretor: FILA · WHATSAPP · CARTEIRA (3 blocos iguais, alinhados com o grid abaixo; empilham no celular/tablet). */}
+      {usuario?.perfil === 'corretor' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3" data-card-fila>
+          <div className="card space-y-2.5" data-bloco-fila>
+            <p className="metric-label">Fila</p>
+            <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} travado={taxa?.bloqueio && taxa.abaixoDaMeta ? taxa : null} />
+            <PausaRecebimento rotulo="Pausar" />
+            {presencaErro && <p className="text-xs" style={{ color: 'var(--accent-hover)' }}>{presencaErro}</p>}
+          </div>
+          <div className="card space-y-2.5" data-bloco-whatsapp>
+            <p className="metric-label">WhatsApp</p>
+            <BlocoWhatsapp usuarioId={usuario?.id} envioLiberado={envioLiberado} />
+          </div>
+          <div className="card" data-bloco-carteira>
+            <TaxaAtualizacao taxa={taxa} grande />
+          </div>
+        </div>
+      )}
 
       {/* Métricas */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

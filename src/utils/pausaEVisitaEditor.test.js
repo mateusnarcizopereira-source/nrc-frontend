@@ -17,12 +17,14 @@ test('botão de pausa: só para corretor; fora do topo; ao lado do selo da fila 
   assert.match(b, /'Entrar em pausa'/);
   assert.match(b, /`Pausado · \$\{minutosRestantes\(usuario\.pausaRecebimento\.ate\)\} min · Voltar a receber`/);
   assert.doesNotMatch(ler('components/Layout.jsx'), /PausaRecebimento/);
-  // Dashboard: um card só (data-card-fila) com o WhatsApp, a entrada na fila + a pausa lado a lado, e a taxa logo abaixo.
+  // Dashboard: faixa larga (data-card-fila) com 3 blocos iguais, na ordem FILA (entrar + pausa embaixo) → WHATSAPP → CARTEIRA,
+  // alinhada com o grid dos 4 cards (3 colunas no computador; empilhada no celular/tablet).
   const d = ler('pages/Dashboard.jsx');
-  assert.match(d, /data-card-fila/);
-  assert.match(d, /<InterruptorWhatsapp usuarioId=\{usuario\?\.id\} \/>/);
-  assert.match(d, /<BotaoPresenca [^\n]*\/>\n\s+<PausaRecebimento \/>/);
-  assert.match(d, /<TaxaAtualizacao taxa=\{taxa\} \/>/);
+  assert.match(d, /className="grid grid-cols-1 lg:grid-cols-3 gap-3" data-card-fila/);
+  const ordem = ['data-bloco-fila', '<BotaoPresenca ', '<PausaRecebimento rotulo="Pausar" />', 'data-bloco-whatsapp', '<BlocoWhatsapp ', 'data-bloco-carteira', '<TaxaAtualizacao taxa={taxa} grande />'].map((x) => d.indexOf(x));
+  assert.ok(ordem.every((p) => p >= 0), `faltando: ${ordem}`);
+  assert.deepEqual([...ordem].sort((a, b) => a - b), ordem);
+  assert.ok(d.indexOf('data-card-fila') < d.indexOf('{/* Métricas */}'), 'a faixa vem antes dos 4 cards');
   assert.match(ler('pages/OperadorFila.jsx'), /\{c\.corretorId === usuario\?\.id && <div className="mt-1\.5"><PausaRecebimento \/><\/div>\}/);
 });
 
