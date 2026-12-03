@@ -75,3 +75,12 @@ test('telas para todo corretor; o interruptor do Dashboard só para quem tem env
   assert.match(c, /setLiberado\(Boolean\(v\[campo\]\)\)/);
   assert.match(c, /useAcessoPrimeiraMensagem\(usuarioId, 'envioLiberado'\)/);
 });
+
+test('sequência (2ª a 5ª): mudar só ela libera o Salvar; campos só com o acompanhamento ligado', async () => {
+  const { motivosDosBotoes } = await import('./primeiraMensagemTela.js');
+  const s = [{ tipo: 'texto', texto: 'Olá' }];
+  const ok = { conectado: true, numeroTeste: '5511900000001' };
+  assert.equal(motivosDosBotoes({ itens: s, salvos: s, whatsapp: ok, sequencia: ['a', '', '', ''], sequenciaSalva: ['', '', '', ''] }).salvar, null);
+  assert.equal(motivosDosBotoes({ itens: s, salvos: s, whatsapp: ok, sequencia: ['a', '', '', ''], sequenciaSalva: ['a', '', '', ''] }).salvar, 'Nada novo para salvar.');
+  assert.match(ler('pages/PrimeiraMensagem.jsx'), /\{whatsapp\?\.leituraAtiva && \(\n\s+<div className="card p-3 space-y-2" data-sequencia>/);
+});

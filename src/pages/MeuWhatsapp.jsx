@@ -51,6 +51,7 @@ export default function MeuWhatsapp() {
           <li>O CRM <strong>nunca lê, recebe, guarda ou consulta</strong> as suas conversas: nada de mensagens, chats, contatos ou histórico.</li>
           <li>A única consulta é conferir se o número do lead tem WhatsApp, logo antes de enviar, e se a sua conexão está ativa.</li>
           <li>Nenhum gerente ou diretor tem acesso às suas conversas pelo CRM.</li>
+          {info?.leituraAtiva && <li><strong>Acompanhamento ligado na sua conta:</strong> o CRM lê só a última mensagem trocada com os seus leads (um trecho curto e a hora), para atualizar a carteira e parar a sequência quando o cliente responder. Nada mais é guardado.</li>}
           <li>Você pode desconectar a qualquer momento em WhatsApp &gt; Aparelhos conectados, no seu celular.</li>
         </ul>
       </div>

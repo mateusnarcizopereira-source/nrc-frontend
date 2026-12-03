@@ -12,20 +12,24 @@ export const limpo = (itens) => itens.map((i) => (i.tipo === 'midia'
 export const preenchidos = (itens) => itens.filter((i) => i.tipo === 'midia' || String(i.texto || '').trim());
 
 // Motivos dos botões bloqueados (puro).
-export function motivosDosBotoes({ itens, salvos, whatsapp, ocupado }) {
-  const mudou = JSON.stringify(limpo(preenchidos(itens))) !== JSON.stringify(limpo(salvos || []));
+// sequencia/sequenciaSalva: 2ª a 5ª mensagem (só conta para o Salvar; o teste usa só a primeira mensagem).
+export const seq4 = (s) => [0, 1, 2, 3].map((k) => String((s || [])[k] || ''));
+export function motivosDosBotoes({ itens, salvos, whatsapp, ocupado, sequencia = null, sequenciaSalva = null }) {
+  const mudouItens = JSON.stringify(limpo(preenchidos(itens))) !== JSON.stringify(limpo(salvos || []));
+  const mudouSeq = sequencia !== null && JSON.stringify(seq4(sequencia)) !== JSON.stringify(seq4(sequenciaSalva));
+  const mudou = mudouItens;
   const vazio = preenchidos(itens).length === 0;
   let salvar = null;
   if (ocupado) salvar = 'Aguarde…';
   else if (vazio && !(salvos || []).length) salvar = 'Escreva pelo menos uma mensagem.';
-  else if (!mudou) salvar = 'Nada novo para salvar.';
+  else if (!mudouItens && !mudouSeq) salvar = 'Nada novo para salvar.';
   let teste = null;
   if (ocupado) teste = 'Aguarde…';
   else if (!whatsapp?.conectado) teste = 'Conecte o seu WhatsApp em Meu WhatsApp.';
   else if (!whatsapp?.numeroTeste) teste = 'Salve o número de teste em Meu WhatsApp.';
   else if (!(salvos || []).length) teste = 'Salve a mensagem antes do teste.';
   else if (mudou) teste = 'Salve as mudanças antes do teste.';
-  return { salvar, teste, mudou };
+  return { salvar, teste, mudou: mudouItens || mudouSeq };
 }
 
 
