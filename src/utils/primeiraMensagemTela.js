@@ -12,11 +12,20 @@ export const limpo = (itens) => itens.map((i) => (i.tipo === 'midia'
 export const preenchidos = (itens) => itens.filter((i) => i.tipo === 'midia' || String(i.texto || '').trim());
 
 // Motivos dos botões bloqueados (puro).
-// sequencia/sequenciaSalva: 2ª a 5ª mensagem (só conta para o Salvar; o teste usa só a primeira mensagem).
-export const seq4 = (s) => [0, 1, 2, 3].map((k) => String((s || [])[k] || ''));
+// sequencia/sequenciaSalva: 2ª a 7ª mensagem (só conta para o Salvar; o teste usa só a primeira mensagem).
+// Item: { texto, midiaCaminho?, mimetype?, nomeArquivo?, textoSemImagem? } (aceita o formato antigo, só texto).
+export const TOTAL_SEQUENCIA = 6;
+export function itemSeq(x) {
+  if (typeof x === 'string') return { texto: x };
+  const it = { texto: String(x?.texto || '') };
+  if (x?.midiaCaminho) Object.assign(it, { midiaCaminho: x.midiaCaminho, mimetype: x.mimetype, nomeArquivo: x.nomeArquivo || '' });
+  if (String(x?.textoSemImagem || '').trim()) it.textoSemImagem = String(x.textoSemImagem);
+  return it;
+}
+export const seq6 = (s) => Array.from({ length: TOTAL_SEQUENCIA }, (_, k) => itemSeq((s || [])[k]));
 export function motivosDosBotoes({ itens, salvos, whatsapp, ocupado, sequencia = null, sequenciaSalva = null }) {
   const mudouItens = JSON.stringify(limpo(preenchidos(itens))) !== JSON.stringify(limpo(salvos || []));
-  const mudouSeq = sequencia !== null && JSON.stringify(seq4(sequencia)) !== JSON.stringify(seq4(sequenciaSalva));
+  const mudouSeq = sequencia !== null && JSON.stringify(seq6(sequencia)) !== JSON.stringify(seq6(sequenciaSalva));
   const mudou = mudouItens;
   const vazio = preenchidos(itens).length === 0;
   let salvar = null;

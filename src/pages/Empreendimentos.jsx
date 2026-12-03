@@ -346,6 +346,8 @@ function EmpreendimentoModal({ registro, onClose, onSalvo }) {
     faixaValor: { min: registro?.faixaValor?.min ?? '', max: registro?.faixaValor?.max ?? '' },
     status: registro?.status || '',
     observacoes: registro?.observacoes || '',
+    // Variáveis das mensagens ({tipologia}, {condicao}, {localizacao}, {lazer}), usadas na primeira mensagem e na sequência.
+    variaveisSequencia: { tipologia: '', condicao: '', localizacao: '', lazer: '', ...(registro?.variaveisSequencia || {}) },
     ativo: registro?.ativo ?? true,
   });
   const [salvando, setSalvando] = useState(false);
@@ -455,6 +457,18 @@ function EmpreendimentoModal({ registro, onClose, onSalvo }) {
           <label className="text-xs block mb-1" style={{ color: 'var(--text-muted)' }}>Observações</label>
           <textarea className="input resize-y min-h-[60px]" value={form.observacoes}
             onChange={(e) => set('observacoes', e.target.value)} />
+        </div>
+
+        <div className="space-y-2 rounded p-3" style={{ background: 'var(--surface-2)', border: '1px solid var(--border-color)' }} data-variaveis-empreendimento>
+          <p className="text-xs font-semibold" style={{ color: 'var(--text)' }}>Variáveis das mensagens do WhatsApp</p>
+          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Escreva o texto que entra no lugar de cada variável na primeira mensagem e na sequência.</p>
+          {[['tipologia', '{tipologia}', 'as unidades possuem 33m² ou 46m², com opção de vaga'], ['condicao', '{condicao}', 'Na reta final de entrega, as unidades partem de R$ …'], ['localizacao', '{localizacao}', 'Fica a 200 metros do metrô …'], ['lazer', '{lazer}', 'Todo o lazer fica no rooftop …']].map(([k, rotulo, exemplo]) => (
+            <div key={k}>
+              <label className="text-[11px] block mb-0.5 font-mono" style={{ color: 'var(--text-secondary)' }}>{rotulo}</label>
+              <textarea className="input resize-y min-h-[40px] w-full" rows={2} placeholder={exemplo} value={form.variaveisSequencia[k]}
+                onChange={(e) => set('variaveisSequencia', { ...form.variaveisSequencia, [k]: e.target.value })} />
+            </div>
+          ))}
         </div>
 
         <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>

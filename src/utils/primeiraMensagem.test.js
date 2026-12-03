@@ -76,11 +76,21 @@ test('telas para todo corretor; o interruptor do Dashboard só para quem tem env
   assert.match(c, /useAcessoPrimeiraMensagem\(usuarioId, 'envioLiberado'\)/);
 });
 
-test('sequência (2ª a 5ª): mudar só ela libera o Salvar; campos só com o acompanhamento ligado', async () => {
+test('sequência (2ª a 7ª): mudar só ela libera o Salvar; campos só com o acompanhamento ligado', async () => {
   const { motivosDosBotoes } = await import('./primeiraMensagemTela.js');
   const s = [{ tipo: 'texto', texto: 'Olá' }];
   const ok = { conectado: true, numeroTeste: '5511900000001' };
   assert.equal(motivosDosBotoes({ itens: s, salvos: s, whatsapp: ok, sequencia: ['a', '', '', ''], sequenciaSalva: ['', '', '', ''] }).salvar, null);
   assert.equal(motivosDosBotoes({ itens: s, salvos: s, whatsapp: ok, sequencia: ['a', '', '', ''], sequenciaSalva: ['a', '', '', ''] }).salvar, 'Nada novo para salvar.');
-  assert.match(ler('pages/PrimeiraMensagem.jsx'), /\{whatsapp\?\.leituraAtiva && \(\n\s+<div className="card p-3 space-y-2" data-sequencia>/);
+  assert.match(ler('pages/PrimeiraMensagem.jsx'), /\{whatsapp\?\.leituraAtiva && \(\n\s+<div className="card p-3 space-y-3" data-sequencia>/);
+});
+
+test('variáveis do empreendimento ({tipologia}, {condicao}, {localizacao}, {lazer}) e sequência de 6 itens (2ª a 7ª)', async () => {
+  const { seq6, itemSeq } = await import('./primeiraMensagemTela.js');
+  const extras = { tipologia: 'os studios possuem 23m²', condicao: 'Partem de R$ 380.000,00', localizacao: 'A 2 minutos do metrô', lazer: 'Academia' };
+  assert.equal(aplicarVariaveis('No {empreendimento}, {tipologia}.\n\n{condicao}.', { empreendimento: 'Urbany Brooklin', extras }), 'No Urbany Brooklin, os studios possuem 23m².\n\nPartem de R$ 380.000,00.');
+  assert.equal(aplicarVariaveis('{localizacao} | {lazer}', { extras: {} }), ' | ');
+  assert.equal(seq6(['a']).length, 6);
+  assert.deepEqual(itemSeq('a'), { texto: 'a' });
+  assert.deepEqual(itemSeq({ texto: 'b', midiaCaminho: 'p/x.jpg', mimetype: 'image/jpeg', nomeArquivo: 'mapa.jpg', textoSemImagem: 'c' }), { texto: 'b', midiaCaminho: 'p/x.jpg', mimetype: 'image/jpeg', nomeArquivo: 'mapa.jpg', textoSemImagem: 'c' });
 });

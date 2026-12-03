@@ -33,14 +33,19 @@ export function semPrimeiroNome(texto) {
   return s;
 }
 
-export function aplicarVariaveis(texto, { nomeLead, corretor, empreendimento } = {}) {
+// Variáveis do empreendimento (cadastro do empreendimento): {tipologia}, {condicao}, {localizacao}, {lazer}.
+export const VARIAVEIS_EMPREENDIMENTO = ['tipologia', 'condicao', 'localizacao', 'lazer'];
+
+export function aplicarVariaveis(texto, { nomeLead, corretor, empreendimento, extras = {} } = {}) {
   let s = String(texto || '');
   const nome = primeiroNome(nomeLead);
   s = nome ? s.replace(/\{primeiro_nome\}/g, nome) : semPrimeiroNome(s);
-  return s.replace(/\{corretor\}/g, String(corretor || '').trim()).replace(/\{empreendimento\}/g, String(empreendimento || '').trim());
+  s = s.replace(/\{corretor\}/g, String(corretor || '').trim()).replace(/\{empreendimento\}/g, String(empreendimento || '').trim());
+  for (const k of VARIAVEIS_EMPREENDIMENTO) s = s.split(`{${k}}`).join(String((extras || {})[k] || '').trim());
+  return s;
 }
 
-export const VARIAVEIS = ['{primeiro_nome}', '{corretor}', '{empreendimento}'];
+export const VARIAVEIS = ['{primeiro_nome}', '{corretor}', '{empreendimento}', ...VARIAVEIS_EMPREENDIMENTO.map((k) => `{${k}}`)];
 
 // Uma mensagem da sequência: { tipo: 'texto'|'midia', texto?, midiaUrl?, mimetype?, nomeArquivo?, legenda? }.
 export function tipoDaMidia(mimetype = '') {

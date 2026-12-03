@@ -3,14 +3,15 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import PreviaWhatsapp from '../components/PreviaWhatsapp';
-import { formatarNumero, limpo, preenchidos, motivosDosBotoes, seq4 } from '../utils/primeiraMensagemTela';
+import { formatarNumero, limpo, preenchidos, motivosDosBotoes, seq6 } from '../utils/primeiraMensagemTela';
+import { VARIAVEIS as TODAS_AS_VARIAVEIS, aplicarVariaveis } from '../utils/primeiraMensagem';
 
 // Primeira mensagem (corretor). Topo: estado do WhatsApp. Esquerda: empreendimentos com campanha ativa (Configurada / Falta
 // configurar). Centro: as mensagens em cartões (texto, anexo, arrastar, lixeira) e as variáveis. Direita: o celular com a
 // conversa, ao vivo. Rodapé fixo: Salvar e Enviar teste para mim, com o motivo quando estiverem bloqueados.
 // No celular: os empreendimentos viram um seletor no topo e a pré-visualização vira o botão "Ver como fica".
 const MAX = 10;
-const VARIAVEIS = ['{primeiro_nome}', '{corretor}', '{empreendimento}'];
+const VARIAVEIS = TODAS_AS_VARIAVEIS; // {primeiro_nome}, {corretor}, {empreendimento}, {tipologia}, {condicao}, {localizacao}, {lazer}
 const ACEITOS = 'image/jpeg,image/png,image/webp,video/mp4,application/pdf';
 const ERRO = 'var(--erro, var(--accent-hover))';
 const NOVO = () => ({ tipo: 'texto', texto: '' });
@@ -40,7 +41,7 @@ export default function PrimeiraMensagem() {
   const [emps, setEmps] = useState(null);
   const [sel, setSel] = useState(null);
   const [itens, setItens] = useState([NOVO()]);
-  const [sequencia, setSequencia] = useState(['', '', '', '']); // 2ª a 5ª mensagem
+  const [sequencia, setSequencia] = useState(() => seq6([])); // 2ª a 7ª mensagem
   const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [arrastando, setArrastando] = useState(null);
@@ -58,18 +59,31 @@ export default function PrimeiraMensagem() {
   function escolher(e) {
     setSel(e); setAviso('');
     setItens(e.itens?.length ? e.itens.map((i) => ({ ...i })) : [NOVO()]);
-    setSequencia(seq4(e.sequencia));
+    setSequencia(seq6(e.sequencia));
   }
 
-  // 2ª a 5ª mensagem (só com o acompanhamento ligado): variável no ponto do cursor.
-  function inserirNaSequencia(k, v) {
-    const el = campos.current[`s${k}`];
-    const atual = sequencia[k] || '';
+  // 2ª a 7ª mensagem (só com o acompanhamento ligado). campo: 'texto' ou 'textoSemImagem'. Variável no ponto do cursor.
+  const mudarSeq = (k, campo, valor) => setSequencia((s) => s.map((x, j) => (j === k ? { ...x, [campo]: valor } : x)));
+  function inserirNaSequencia(k, v, campo = 'texto') {
+    const el = campos.current[`s${k}${campo}`];
+    const atual = sequencia[k]?.[campo] || '';
     const ini = el ? el.selectionStart ?? atual.length : atual.length;
     const fim = el ? el.selectionEnd ?? atual.length : atual.length;
-    setSequencia((s) => s.map((x, j) => (j === k ? atual.slice(0, ini) + v + atual.slice(fim) : x)));
+    mudarSeq(k, campo, atual.slice(0, ini) + v + atual.slice(fim));
     requestAnimationFrame(() => { if (el) { el.focus(); el.setSelectionRange(ini + v.length, ini + v.length); } });
   }
+  async function anexarNaSequencia(k, arquivo) {
+    if (!arquivo) return;
+    if (!/^image\//.test(arquivo.type)) { setAviso('Erro: na sequência, só imagem (JPG, PNG ou WEBP).'); return; }
+    setAviso('Enviando imagem…');
+    try {
+      const r = await api.post(`/primeira-mensagem/${sel.id}/arquivo`, arquivo, { headers: { 'Content-Type': arquivo.type } });
+      setPreviasLocais((p) => ({ ...p, [r.data.midiaCaminho]: URL.createObjectURL(arquivo) }));
+      setSequencia((s) => s.map((x, j) => (j === k ? { ...x, midiaCaminho: r.data.midiaCaminho, mimetype: r.data.mimetype, nomeArquivo: arquivo.name } : x)));
+      setAviso('');
+    } catch (e) { setAviso(`Erro: ${e.response?.data?.erro || 'não foi possível enviar a imagem.'}`); }
+  }
+  const tirarImagem = (k) => setSequencia((s) => s.map((x, j) => { if (j !== k) return x; const { midiaCaminho, mimetype, nomeArquivo, ...resto } = x; return resto; }));
 
   const mudar = (i, campo, valor) => setItens((l) => l.map((x, k) => (k === i ? { ...x, [campo]: valor } : x)));
   const mover = (de, para) => setItens((l) => { if (para < 0 || para >= l.length || de === para) return l; const n = [...l]; const [x] = n.splice(de, 1); n.splice(para, 0, x); return n; });
@@ -102,9 +116,9 @@ export default function PrimeiraMensagem() {
   async function salvar() {
     setOcupado(true); setAviso('');
     try {
-      const r = await api.put(`/primeira-mensagem/${sel.id}`, { itens: limpo(preenchidos(itens)), sequencia: seq4(sequencia) });
+      const r = await api.put(`/primeira-mensagem/${sel.id}`, { itens: limpo(preenchidos(itens)), sequencia: seq6(sequencia) });
       const salvos = r.data.itens;
-      const seqSalva = seq4(r.data.sequencia);
+      const seqSalva = seq6(r.data.sequencia);
       setItens(salvos.length ? salvos.map((i) => ({ ...i })) : [NOVO()]);
       setSequencia(seqSalva);
       setEmps((es) => es.map((e) => (e.id === sel.id ? { ...e, itens: salvos, sequencia: seqSalva } : e)));
@@ -126,7 +140,7 @@ export default function PrimeiraMensagem() {
   }
 
   const previa = useMemo(() => preenchidos(itens).map((i) => (i.tipo === 'midia' ? { ...i, midiaUrl: previasLocais[i.midiaCaminho] } : i)), [itens, previasLocais]);
-  const dadosExemplo = { nomeLead: 'Maria Exemplo', corretor: usuario?.nome || '', empreendimento: sel?.nome || '' };
+  const dadosExemplo = { nomeLead: 'Maria Exemplo', corretor: usuario?.nome || '', empreendimento: sel?.nome || '', extras: sel?.variaveis || {} };
   const motivos = motivosDosBotoes({ itens, salvos: sel?.itens, whatsapp, ocupado, sequencia, sequenciaSalva: sel?.sequencia });
 
   if (emps === null) return <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Carregando…</p>;
@@ -234,17 +248,41 @@ export default function PrimeiraMensagem() {
                 ))}
                 {itens.length < MAX && <button className="btn-secondary text-sm w-full" onClick={() => setItens((l) => [...l, NOVO()])}>+ Adicionar mensagem</button>}
                 {whatsapp?.leituraAtiva && (
-                  <div className="card p-3 space-y-2" data-sequencia>
-                    <p className="font-semibold text-sm" style={{ color: 'var(--text)' }}>Se o cliente não responder: 2ª a 5ª mensagem</p>
-                    <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Cada uma sai entre 24 h e 36 h depois da anterior, só das 08:00 às 22:00. Para se o cliente responder, se você mandar mensagem pelo celular, ou se o lead mudar de estágio. Campo vazio = a sequência para ali.</p>
-                    {[0, 1, 2, 3].map((k) => (
-                      <div key={k} className="space-y-1">
-                        <label className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>{k + 2}ª mensagem</label>
-                        <textarea ref={(el) => { campos.current[`s${k}`] = el; }} className="input w-full" rows={2} value={sequencia[k]} placeholder={k === 0 ? 'Oi, {primeiro_nome}! Conseguiu ver o que te mandei?' : ''}
-                          onChange={(e) => setSequencia((s) => s.map((x, j) => (j === k ? e.target.value : x)))} />
+                  <div className="card p-3 space-y-3" data-sequencia>
+                    <p className="font-semibold text-sm" style={{ color: 'var(--text)' }}>Se o cliente não responder: 2ª a 7ª mensagem</p>
+                    <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Depois da anterior: 2ª +1 dia, 3ª +1, 4ª +2, 5ª +3, 6ª +3, 7ª +4 (com sorteio de algumas horas), só das 08:00 às 22:00. Para se o cliente responder, se você mandar mensagem pelo celular ou se o lead mudar de estágio. Campo vazio = a sequência para ali.</p>
+                    {sequencia.map((it, k) => (
+                      <div key={k} className="space-y-1.5 pt-2" style={{ borderTop: k ? '1px solid var(--border-color)' : 'none' }} data-seq-item={k + 2}>
+                        <div className="flex items-center justify-between gap-2">
+                          <label className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>{k + 2}ª mensagem</label>
+                          {it.midiaCaminho ? (
+                            <span className="text-[11px] flex items-center gap-1" style={{ color: 'var(--text-secondary)' }}>
+                              <i className="ti ti-photo" aria-hidden="true" />{it.nomeArquivo || 'imagem'}
+                              <button className="underline ml-1" onClick={() => tirarImagem(k)}>tirar</button>
+                            </span>
+                          ) : (
+                            <label className="text-[11px] px-2 py-0.5 rounded cursor-pointer" style={{ background: 'rgba(var(--ink-rgb), 0.06)', color: 'var(--text-secondary)' }}>
+                              <i className="ti ti-photo mr-1" aria-hidden="true" />Anexar imagem
+                              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => anexarNaSequencia(k, e.target.files?.[0])} />
+                            </label>
+                          )}
+                        </div>
+                        <textarea ref={(el) => { campos.current[`s${k}texto`] = el; }} className="input w-full" rows={4} value={it.texto}
+                          placeholder={it.midiaCaminho ? 'Texto (vai como legenda da imagem)' : ''} onChange={(e) => mudarSeq(k, 'texto', e.target.value)} />
                         <div className="flex flex-wrap gap-1">
                           {VARIAVEIS.map((v) => <button key={v} className="text-[11px] px-2 py-0.5 rounded" style={{ background: 'rgba(var(--ink-rgb), 0.06)', color: 'var(--text-secondary)' }} onMouseDown={(e) => e.preventDefault()} onClick={() => inserirNaSequencia(k, v)}>{v}</button>)}
                         </div>
+                        {(it.midiaCaminho || it.textoSemImagem) && (
+                          <div className="space-y-1">
+                            <label className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Texto se a imagem não estiver disponível (opcional)</label>
+                            <textarea ref={(el) => { campos.current[`s${k}textoSemImagem`] = el; }} className="input w-full" rows={3} value={it.textoSemImagem || ''} onChange={(e) => mudarSeq(k, 'textoSemImagem', e.target.value)} />
+                          </div>
+                        )}
+                        {it.texto.trim() && (
+                          <p className="text-[11px] whitespace-pre-line rounded p-2" style={{ background: 'var(--surface-2)', color: 'var(--text-secondary)' }} data-seq-previa>
+                            {aplicarVariaveis(it.texto, dadosExemplo)}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
