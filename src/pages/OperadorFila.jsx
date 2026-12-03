@@ -20,6 +20,9 @@ const INTERVALO_MS = 30000;
 export default function OperadorFila() {
   const { usuario } = useAuth();
   const ehEditor = usuario?.perfil === 'editor';
+  // Taxa de atualização de cada corretor (editor): selo vermelho abaixo da meta.
+  const [taxas, setTaxas] = useState(null);
+  useEffect(() => { if (ehEditor) api.get('/taxa-atualizacao').then((r) => setTaxas(r.data)).catch(() => {}); }, [ehEditor]);
 
   const [dados, setDados] = useState(null); // { sorteada, sorteadoEm, ordem, fora, aguardandoSorteio }
   const [carregando, setCarregando] = useState(true);
@@ -180,6 +183,12 @@ export default function OperadorFila() {
                             Próximo
                           </span>
                         )}
+                        {ehEditor && (() => { const t = taxas?.corretores.find((x) => x.corretorId === c.corretorId); return t ? (
+                          <span data-taxa-fila className="text-[10px] font-bold px-2 py-0.5 rounded-full" title={`Carteira atualizada: ${t.atualizados}/${t.ativos} (meta ${taxas.meta}%)`}
+                            style={t.abaixoDaMeta ? { background: 'var(--erro, var(--accent-hover))', color: '#fff' } : { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)' }}>
+                            {String(t.percentual).replace('.', ',')}%
+                          </span>
+                        ) : null; })()}
                         {/* Em pausa no recebimento: não recebe agora, mas mantém o lugar na fila. */}
                         {c.emPausa && (
                           <span data-em-pausa className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide" title={c.pausaAte ? `Até ${new Date(c.pausaAte).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : undefined}

@@ -17,7 +17,12 @@ test('botão de pausa: só para corretor; fora do topo; ao lado do selo da fila 
   assert.match(b, /'Entrar em pausa'/);
   assert.match(b, /`Pausado · \$\{minutosRestantes\(usuario\.pausaRecebimento\.ate\)\} min · Voltar a receber`/);
   assert.doesNotMatch(ler('components/Layout.jsx'), /PausaRecebimento/);
-  assert.match(ler('pages/Dashboard.jsx'), /<BotaoPresenca [^\n]*\/>\n\s+<PausaRecebimento \/>\n\s+<InterruptorWhatsapp usuarioId=\{usuario\?\.id\} \/>/);
+  // Dashboard: um card só (data-card-fila) com o WhatsApp, a entrada na fila + a pausa lado a lado, e a taxa logo abaixo.
+  const d = ler('pages/Dashboard.jsx');
+  assert.match(d, /data-card-fila/);
+  assert.match(d, /<InterruptorWhatsapp usuarioId=\{usuario\?\.id\} \/>/);
+  assert.match(d, /<BotaoPresenca [^\n]*\/>\n\s+<PausaRecebimento \/>/);
+  assert.match(d, /<TaxaAtualizacao taxa=\{taxa\} \/>/);
   assert.match(ler('pages/OperadorFila.jsx'), /\{c\.corretorId === usuario\?\.id && <div className="mt-1\.5"><PausaRecebimento \/><\/div>\}/);
 });
 

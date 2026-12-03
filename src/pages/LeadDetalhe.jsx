@@ -138,7 +138,7 @@ function BotaoEnviarMaterial({ lead, telLimpo, materiais, empreendimentoId }) {
 
 // Botão compacto de ação do cabeçalho (Ligar/WhatsApp/E-mail) — mesmo
 // visual dos três, só muda cor/ícone/href.
-function BotaoAcaoHeader({ href, icon, label, cor, corRgb, alvo, bloqueado = false, aviso }) {
+function BotaoAcaoHeader({ href, icon, label, cor, corRgb, alvo, bloqueado = false, aviso, aoClicar }) {
   if (bloqueado) {
     return (
       <button type="button" disabled title={aviso} aria-label={`${label}: ${aviso}`}
@@ -150,7 +150,7 @@ function BotaoAcaoHeader({ href, icon, label, cor, corRgb, alvo, bloqueado = fal
     );
   }
   return (
-    <a href={href} target={alvo} rel={alvo ? 'noopener noreferrer' : undefined}
+    <a href={href} target={alvo} rel={alvo ? 'noopener noreferrer' : undefined} onClick={aoClicar}
       className="flex items-center gap-1.5 px-3 text-xs font-semibold transition-colors"
       style={{
         minHeight: '34px', background: `rgba(${corRgb}, 0.10)`, color: cor,
@@ -366,6 +366,11 @@ export default function LeadDetalhe() {
   // Botão manual "Registrar contato" — comentário/visita/status já
   // registram sozinhos (backend, idempotente); isso aqui é só pra quando
   // o corretor ligou/conversou sem nenhuma dessas três ações.
+  // Toque em Ligar / WhatsApp: avisa o servidor (conta para a taxa de atualização do corretor dono). Não espera, não atrapalha o link.
+  function marcarInteracao() {
+    if (isCorretorResponsavel) api.post(`/leads/${id}/interacao`).catch(() => {});
+  }
+
   async function registrarContato() {
     if (!podeEscrever || registrandoContato) return;
     setRegistrandoContato(true);
@@ -599,8 +604,8 @@ export default function LeadDetalhe() {
                     botão pra tel:undefined seria enganoso, não só feio. */}
                 {!lead.contatoOculto && lead.telefone && (
                   <>
-                    <BotaoAcaoHeader href={`tel:${telLimpo}`} icon="phone" label="Ligar" cor="var(--accent-hover)" corRgb="var(--accent-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} />
-                    <BotaoAcaoHeader href={`https://wa.me/${numeroWhatsapp(telLimpo)}`} icon="brand-whatsapp" label="WhatsApp" cor="var(--success)" corRgb="var(--success-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} alvo="_blank" />
+                    <BotaoAcaoHeader href={`tel:${telLimpo}`} icon="phone" label="Ligar" cor="var(--accent-hover)" corRgb="var(--accent-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} aoClicar={marcarInteracao} />
+                    <BotaoAcaoHeader href={`https://wa.me/${numeroWhatsapp(telLimpo)}`} icon="brand-whatsapp" label="WhatsApp" cor="var(--success)" corRgb="var(--success-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} alvo="_blank" aoClicar={marcarInteracao} />
                   </>
                 )}
                 {precisaComentarAntes && !lead.contatoOculto && lead.telefone && (

@@ -10,7 +10,8 @@ import { aplicarLeadNovo, aplicarLeadAtualizado } from '../utils/leadsTempoReal'
 import { dentroDaJanelaCheckin, checkinAindaNaoAbriu } from '../utils/janelaFila';
 import { contaComoVisita } from '../utils/estagios';
 import PausaRecebimento from '../components/PausaRecebimento';
-import { InterruptorWhatsapp } from '../components/IndicadorWhatsapp';
+import IndicadorWhatsapp, { InterruptorWhatsapp, useAcessoPrimeiraMensagem } from '../components/IndicadorWhatsapp';
+import TaxaAtualizacao from '../components/TaxaAtualizacao';
 
 function iniciais(nome) {
   return nome?.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase() || '?';
@@ -34,10 +35,22 @@ function fmtHora(iso) {
 // marca presença — a fila fecha e é sorteada às 10h, ver tela "Fila").
 // Fora da janela, vira uma pílula informativa (não clicável) com mensagem
 // clara — o backend sempre revalida de qualquer forma, isso aqui é só UX.
-function BotaoPresenca({ presencaInfo, loading, onToggle }) {
+function BotaoPresenca({ presencaInfo, loading, onToggle, travado = null }) {
   const [hover, setHover] = useState(false);
   const presente = Boolean(presencaInfo);
   const podeClicar = dentroDaJanelaCheckin();
+
+  // Bloqueio por taxa de atualização (só na hora de entrar; quem já está na fila não sai).
+  if (!presente && podeClicar && travado) {
+    return (
+      <span data-fila-travada title="O editor ligou o bloqueio: abaixo da meta de atualização não dá para entrar na fila."
+        style={{ minHeight: '32px', borderRadius: '999px', background: 'rgba(var(--accent-rgb), 0.08)', color: 'var(--erro, var(--accent-hover))', border: '1px solid currentColor', cursor: 'not-allowed' }}
+        className="inline-flex items-center gap-1.5 px-3 py-1 font-medium text-xs">
+        <i className="ti ti-lock text-[14px] flex-shrink-0" aria-hidden="true" />
+        Atualize sua carteira para entrar na fila — faltam {travado.faltam} lead{travado.faltam === 1 ? '' : 's'}
+      </span>
+    );
+  }
 
   if (!podeClicar) {
     const mensagem = presente
@@ -97,6 +110,13 @@ export default function Dashboard() {
   const [fila, setFila] = useState(null);
   const [checkInLoading, setCheckInLoading] = useState(false);
   const [presencaErro, setPresencaErro] = useState('');
+  // Taxa de atualização da carteira (só corretor) e se o envio automático está liberado (interruptor ON/OFF).
+  const [taxa, setTaxa] = useState(null);
+  const envioLiberado = useAcessoPrimeiraMensagem(usuario?.id, 'envioLiberado');
+  useEffect(() => {
+    if (usuario?.perfil !== 'corretor') return;
+    api.get('/taxa-atualizacao/minha').then((r) => setTaxa(r.data)).catch(() => {});
+  }, [usuario?.perfil]);
 
   useEffect(() => {
     carregarDados();
@@ -215,16 +235,21 @@ export default function Dashboard() {
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Resumo de hoje</p>
         </div>
         {usuario?.perfil === 'corretor' && (
-          <div className="flex flex-col items-end gap-1">
-            {/* Selo da fila, pausa no recebimento e o WhatsApp do corretor, lado a lado. */}
-            <div className="flex flex-wrap items-center justify-end gap-2" data-faixa-fila>
-              <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} />
+          // Um card só, no canto: WhatsApp, entrar na fila e pausa; a taxa de atualização logo abaixo.
+          <div className="card p-3 space-y-2.5 w-full sm:w-auto sm:min-w-[300px] sm:max-w-[360px]" data-card-fila>
+            <div className="flex flex-wrap items-center gap-2" data-faixa-fila>
+              {envioLiberado ? <InterruptorWhatsapp usuarioId={usuario?.id} /> : <IndicadorWhatsapp usuarioId={usuario?.id} />}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BotaoPresenca presencaInfo={presencaInfo} loading={checkInLoading} onToggle={togglePresenca} travado={taxa?.bloqueio && taxa.abaixoDaMeta ? taxa : null} />
               <PausaRecebimento />
-              <InterruptorWhatsapp usuarioId={usuario?.id} />
             </div>
             {presencaErro && (
               <p className="text-xs" style={{ color: 'var(--accent-hover)' }}>{presencaErro}</p>
             )}
+            <div className="pt-2" style={{ borderTop: '1px solid var(--border-color)' }}>
+              <TaxaAtualizacao taxa={taxa} />
+            </div>
           </div>
         )}
       </div>

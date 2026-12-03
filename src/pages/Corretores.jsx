@@ -22,6 +22,10 @@ export default function Corretores() {
   const [erro, setErro] = useState('');
 
   useEffect(() => { carregarUsuarios(); }, [ehGerente]);
+  // Taxa de atualização da carteira de cada corretor (vermelho abaixo da meta).
+  const [taxas, setTaxas] = useState(null);
+  useEffect(() => { api.get('/taxa-atualizacao').then((r) => setTaxas(r.data)).catch(() => setTaxas(null)); }, []);
+  const taxaDe = (id) => taxas?.corretores.find((c) => c.corretorId === id);
 
   async function carregarUsuarios() {
     const res = await api.get(ehGerente ? '/corretores' : '/usuarios');
@@ -59,7 +63,7 @@ export default function Corretores() {
         <table className="w-full text-sm">
           <thead style={{ background: 'var(--surface-4)', borderBottom: '1px solid rgba(var(--ink-rgb), 0.06)' }}>
             <tr>
-              {['Nome', 'E-mail', 'Perfil', 'Status', ''].map((h) => (
+              {['Nome', 'E-mail', 'Perfil', taxas ? `Atualização (meta ${taxas.meta}%)` : 'Atualização', 'Status', ''].map((h) => (
                 <th
                   key={h}
                   className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide"
@@ -87,6 +91,18 @@ export default function Corretores() {
                   >
                     {u.perfil}
                   </span>
+                </td>
+                <td className="px-4 py-3" data-taxa-corretor>
+                  {(() => {
+                    const t = u.perfil === 'corretor' ? taxaDe(u.id) : null;
+                    if (!t) return <span style={{ color: 'var(--text-faint)' }}>—</span>;
+                    return (
+                      <span className="font-semibold" title={`${t.atualizados}/${t.ativos} leads atualizados${t.abaixoDaMeta ? ` · faltam ${t.faltam}` : ''}`}
+                        style={t.abaixoDaMeta ? { color: '#fff', background: 'var(--erro, var(--accent-hover))', padding: '2px 8px', borderRadius: 999 } : { color: 'var(--success)' }}>
+                        {String(t.percentual).replace('.', ',')}%
+                      </span>
+                    );
+                  })()}
                 </td>
                 <td className="px-4 py-3">
                   <span
