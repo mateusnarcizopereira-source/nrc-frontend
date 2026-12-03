@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import FiltroLeadsPainel from '../components/FiltroLeadsPainel';
+import { aplicarFiltro, lerFiltro, gravarFiltro } from '../utils/filtroLeads';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -44,6 +46,9 @@ export default function Leads() {
   const atendimentoVigente = useAtendimentoVigente();
   const [filtro, setFiltro] = useState('todos');
   const [busca, setBusca] = useState('');
+  // Filtro por empreendimento e dias sem atualização (lembrado no navegador; vale na lista e no Kanban).
+  const [filtroAvancado, setFiltroAvancadoBruto] = useState(() => { try { return lerFiltro(localStorage, usuario?.id); } catch { return lerFiltro(null); } });
+  const setFiltroAvancado = (f) => { setFiltroAvancadoBruto(f); try { gravarFiltro(localStorage, usuario?.id, f); } catch { /* só não lembra */ } };
   const [carregando, setCarregando] = useState(true);
   // Conta parceira: só a lista (o quadro por estágio usa uma rota que ela não acessa).
   const { usuario } = useAuth();
@@ -60,7 +65,7 @@ export default function Leads() {
 
   useEffect(() => { carregar(); }, []);
 
-  const filtrados = leads.filter((l) => {
+  const filtrados = aplicarFiltro(leads, filtroAvancado).filter((l) => {
     const matchStatus = filtro === 'todos' || (filtro === 'atencao' ? Boolean(l.alerta) : l.status === filtro);
     const matchBusca  = !busca || [l.nome, l.telefone, l.empreendimento, l.corretorNome]
       .some((v) => v?.toLowerCase().includes(busca.toLowerCase()));
@@ -77,6 +82,7 @@ export default function Leads() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
+          {!ehParceiro(usuario) && <FiltroLeadsPainel leads={leads} filtro={filtroAvancado} onChange={setFiltroAvancado} />}
           {podeImportar && (
             <button onClick={() => setModalImportar(true)}
               className="text-xs px-3 py-1.5 rounded font-medium"
@@ -141,7 +147,7 @@ export default function Leads() {
       </div>
 
       {view === 'kanban' ? (
-        <KanbanLeads busca={busca} />
+        <KanbanLeads busca={busca} filtro={filtroAvancado} />
       ) : carregando ? (
         <div className="flex justify-center py-16">
           <div className="w-8 h-8 border-4 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />

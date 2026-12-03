@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { aplicarFiltro } from '../utils/filtroLeads';
 import {
   DndContext, DragOverlay, useDraggable, useDroppable,
   useSensor, useSensors, MouseSensor, TouchSensor,
@@ -140,7 +141,7 @@ function ZonaDescarte() {
 }
 
 // ─── Kanban ───────────────────────────────────────────────────
-export default function KanbanLeads({ busca }) {
+export default function KanbanLeads({ busca, filtro = null }) {
   const [grupos, setGrupos] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [activeLead, setActiveLead] = useState(null);
@@ -248,9 +249,10 @@ export default function KanbanLeads({ busca }) {
 
   // Filtro de busca aplicado no cliente (continua valendo no Kanban).
   function filtrar(leads) {
-    if (!busca) return leads;
+    const base = filtro ? aplicarFiltro(leads, filtro) : leads; // empreendimento e dias sem atualização
+    if (!busca) return base;
     const q = busca.toLowerCase();
-    return leads.filter((l) => [l.nome, l.telefone, l.empreendimento].some((v) => v?.toLowerCase().includes(q)));
+    return base.filter((l) => [l.nome, l.telefone, l.empreendimento].some((v) => v?.toLowerCase().includes(q)));
   }
 
   if (carregando || !grupos) {
