@@ -74,6 +74,11 @@ function CardKanban({ lead, overlay = false }) {
       {lead.empreendimento && (
         <p className="text-xs truncate mt-0.5" style={{ color: 'var(--accent)' }}>{lead.empreendimento}</p>
       )}
+      {lead.observacaoCliente && (
+        <p className="text-[11px] truncate mt-0.5" data-observacao-card style={{ color: 'var(--text-tertiary)' }} title={lead.observacaoCliente}>
+          <i className="ti ti-message-circle text-[11px] mr-1" style={{ color: 'var(--accent)' }} aria-hidden="true" />{lead.observacaoCliente}
+        </p>
+      )}
       <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>{lead.contatoOculto ? <ContatoOculto /> : lead.telefone}</p>
       <p className="text-[10px] mt-1" style={{ color: 'var(--text-muted)' }}>{tempoNoEstagio(lead.statusDesde)}</p>
       {textoInteracao(lead) && (

@@ -224,6 +224,12 @@ function LeadCard({ lead, usuario }) {
         <p className="text-sm font-semibold mt-2.5" style={{ color: 'var(--accent)' }}>
           {lead.empreendimento || '—'}
         </p>
+        {lead.observacaoCliente && (
+          <p className="text-xs mt-1.5 flex gap-1.5" data-observacao-card style={{ color: 'var(--text-secondary, var(--text))' }} title={lead.observacaoCliente}>
+            <i className="ti ti-message-circle text-[13px] flex-shrink-0 mt-px" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <span className="line-clamp-2 break-words">{lead.observacaoCliente}</span>
+          </p>
+        )}
       </Link>
 
       <div className="mt-3 space-y-1.5 flex-1">

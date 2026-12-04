@@ -190,6 +190,7 @@ export default function LeadDetalhe() {
 
   const [notas, setNotas] = useState('');
   const [notasAbertas, setNotasAbertas] = useState(false);
+  const [mensagemAberta, setMensagemAberta] = useState(false); // texto original do grupo de WhatsApp
   const [salvando, setSalvando] = useState(false);
 
   const [visitas, setVisitas] = useState([]);
@@ -642,12 +643,29 @@ export default function LeadDetalhe() {
           {/* Coluna esquerda — dados do lead, grid de 2 por linha */}
           <div className="space-y-4 order-2 lg:order-1 min-w-0">
             {/* Conta parceira: a observação que veio com o lead, em destaque, antes de tudo. */}
-            {ehParceiro(usuario) && (
+            {/* Lead do grupo de WhatsApp: o texto livre do cliente (observacaoCliente), para todo mundo. */}
+            {(ehParceiro(usuario) || lead.observacaoCliente || lead.mensagemOriginal) && (
               <div className="card" data-observacao-lead style={{ borderColor: 'rgba(var(--accent-rgb), 0.35)', background: 'rgba(var(--accent-rgb), 0.06)' }}>
                 <h2 className="font-semibold text-sm flex items-center gap-2 mb-2" style={{ color: 'var(--accent)' }}>
                   <i className="ti ti-message-circle text-[16px]" aria-hidden="true" /> Observação do lead
                 </h2>
-                <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--text)' }}>{lead.notas?.trim() || 'Sem observação.'}</p>
+                <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--text)' }}>{lead.observacaoCliente?.trim() || (ehParceiro(usuario) ? lead.notas?.trim() : '') || 'Sem observação.'}</p>
+                {lead.origemTecnica && (
+                  <p className="text-[11px] mt-2 break-words" style={{ color: 'var(--text-faint)' }} title="Trecho técnico que veio junto com o lead">{lead.origemTecnica}</p>
+                )}
+                {lead.mensagemOriginal && (
+                  <>
+                    <button type="button" onClick={() => setMensagemAberta((v) => !v)} data-ver-mensagem
+                      className="mt-2 text-xs font-semibold inline-flex items-center gap-1" style={{ color: 'var(--accent)' }} aria-expanded={mensagemAberta}>
+                      <i className={`ti ti-chevron-${mensagemAberta ? 'up' : 'down'} text-[14px]`} aria-hidden="true" />
+                      {mensagemAberta ? 'Ocultar mensagem completa' : 'Ver mensagem completa'}
+                    </button>
+                    {mensagemAberta && (
+                      <pre className="mt-2 p-3 rounded-lg text-xs whitespace-pre-wrap break-words font-sans" data-mensagem-original
+                        style={{ background: 'var(--surface-2)', color: 'var(--text)', border: '1px solid rgba(var(--ink-rgb), 0.08)' }}>{lead.mensagemOriginal}</pre>
+                    )}
+                  </>
+                )}
               </div>
             )}
             <div className="card">
