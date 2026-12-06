@@ -28,7 +28,7 @@ export default function MetaAtualizacaoPainel() {
     <div className="card space-y-3" data-painel-meta-atualizacao>
       <div>
         <h2 className="font-bold" style={{ color: 'var(--text)' }}>Atualização da carteira</h2>
-        <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Lead atualizado: ação do corretor nos últimos 7 dias, ou chegou para ele há menos de 7 dias.</p>
+        <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Lead atualizado: ação do corretor nos últimos 12 dias, ou chegou para ele há menos de 12 dias.</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-xs" style={{ color: 'var(--text-muted)' }}>Meta (%)

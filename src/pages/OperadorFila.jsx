@@ -184,7 +184,7 @@ export default function OperadorFila() {
                           </span>
                         )}
                         {ehEditor && (() => { const t = taxas?.corretores.find((x) => x.corretorId === c.corretorId); return t ? (
-                          <span data-taxa-fila className="text-[10px] font-bold px-2 py-0.5 rounded-full" title={`Carteira atualizada: ${t.atualizados}/${t.ativos} (meta ${taxas.meta}%)`}
+                          <span data-taxa-fila className="text-[10px] font-bold px-2 py-0.5 rounded-full" title={`Carteira atualizada (últimos 12 dias): ${t.atualizados}/${t.ativos} (meta ${taxas.meta}%)`}
                             style={t.abaixoDaMeta ? { background: 'var(--erro, var(--accent-hover))', color: '#fff' } : { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)' }}>
                             {String(t.percentual).replace('.', ',')}%
                           </span>

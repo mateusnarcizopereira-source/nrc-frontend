@@ -97,7 +97,7 @@ export default function Corretores() {
                     const t = u.perfil === 'corretor' ? taxaDe(u.id) : null;
                     if (!t) return <span style={{ color: 'var(--text-faint)' }}>—</span>;
                     return (
-                      <span className="font-semibold" title={`${t.atualizados}/${t.ativos} leads atualizados${t.abaixoDaMeta ? ` · ${t.faltam === 1 ? 'falta 1' : `faltam ${t.faltam}`}` : ''}`}
+                      <span className="font-semibold" title={`${t.atualizados}/${t.ativos} leads atualizados nos últimos 12 dias${t.abaixoDaMeta ? ` · ${t.faltam === 1 ? 'falta 1' : `faltam ${t.faltam}`}` : ''}`}
                         style={t.abaixoDaMeta ? { color: '#fff', background: 'var(--erro, var(--accent-hover))', padding: '2px 8px', borderRadius: 999 } : { color: 'var(--success)' }}>
                         {String(t.percentual).replace('.', ',')}%
                       </span>

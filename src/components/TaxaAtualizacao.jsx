@@ -1,12 +1,12 @@
 // Taxa de atualização da base do corretor (Dashboard): barra com a %, atualizados/ativos, meta e quantos faltam.
-// Lead atualizado = ação do corretor nos últimos 7 dias, ou chegou para ele há menos de 7 dias.
+// Lead atualizado = ação do corretor nos últimos 12 dias, ou chegou para ele há menos de 12 dias.
 export default function TaxaAtualizacao({ taxa, grande = false }) {
   if (!taxa) return null;
   const { percentual, atualizados, ativos, meta, faltam } = taxa;
   const abaixo = percentual < meta;
   const cor = abaixo ? 'var(--erro, var(--accent-hover))' : 'var(--success)';
   return (
-    <div className="space-y-1.5" data-taxa-atualizacao title="Leads com ação sua nos últimos 7 dias (comentário, ligação, WhatsApp, estágio, visita) ou que chegaram há menos de 7 dias.">
+    <div className="space-y-1.5" data-taxa-atualizacao title="Leads com ação sua nos últimos 12 dias (comentário, ligação, WhatsApp, estágio, visita) ou que chegaram há menos de 12 dias.">
       <div className="flex items-baseline justify-between gap-2 text-xs">
         <span className={grande ? 'metric-label' : 'font-semibold'} style={grande ? undefined : { color: 'var(--text-secondary)' }}>Carteira atualizada</span>
         {!grande && <span className="font-bold text-sm" style={{ color: cor }}>{String(percentual).replace('.', ',')}%</span>}
