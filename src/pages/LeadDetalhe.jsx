@@ -786,6 +786,23 @@ export default function LeadDetalhe() {
                 </form>
               )}
             </div>
+
+            {/* Lead da Meta: respostas do formulário, na ordem do formulário (contato já vem mascarado para quem não vê). */}
+            {lead.respostasFormulario?.length > 0 && (
+              <div className="card" data-respostas-formulario>
+                <h2 className="font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--text)' }}>
+                  <i className="ti ti-forms text-[16px]" style={{ color: 'var(--accent)' }} aria-hidden="true" /> Respostas do formulário
+                </h2>
+                <dl className="space-y-3">
+                  {lead.respostasFormulario.map((r, i) => (
+                    <div key={i}>
+                      <dt className="text-sm font-semibold break-words" style={{ color: 'var(--text)' }}>{r.pergunta}</dt>
+                      <dd className="text-sm mt-0.5 whitespace-pre-wrap break-words" style={{ color: 'var(--text-secondary, var(--text))' }}>{r.resposta}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
 
           {/* Coluna direita — ações rápidas */}
