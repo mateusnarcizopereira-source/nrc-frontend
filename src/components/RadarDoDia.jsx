@@ -73,9 +73,12 @@ export default function RadarDoDia() {
 
   return (
     <div className="card space-y-3">
-      <button onClick={alternar} className="w-full flex items-center justify-between text-left">
-        <h2 className="font-bold" style={{ color: 'var(--text)' }}>Radar do dia</h2>
-        <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{aberto ? 'Recolher' : 'Abrir'}</span>
+      <button onClick={alternar} className="w-full flex items-start justify-between gap-3 text-left">
+        <span>
+          <h2 className="font-bold" style={{ color: 'var(--text)' }}>Radar do dia</h2>
+          <span className="block text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>Leads do dia por construtora, com o texto pronto para copiar.</span>
+        </span>
+        <span className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>{aberto ? 'Recolher' : 'Abrir'}</span>
       </button>
 
       {aberto && (

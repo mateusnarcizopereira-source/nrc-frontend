@@ -5,7 +5,7 @@ import { TIPOS, isoParaInputLocal, inputLocalParaIso } from './TarefaCard';
 const inputStyle = 'input';
 
 // ─── Criar / Editar ───────────────────────────────────────────
-export function TarefaFormModal({ tarefa, leadIdFixo, leadNomeFixo, usuario, modoSolo, onClose, onSalvo }) {
+export function TarefaFormModal({ tarefa, leadIdFixo, leadNomeFixo, usuario, onClose, onSalvo }) {
   const editando = Boolean(tarefa?.id);
   const [form, setForm] = useState({
     leadId: tarefa?.leadId || leadIdFixo || '',
@@ -22,7 +22,7 @@ export function TarefaFormModal({ tarefa, leadIdFixo, leadNomeFixo, usuario, mod
   const [erro, setErro] = useState('');
 
   // Responsável só aparece em modo equipe para gerente/editor
-  const mostrarResponsavel = !modoSolo && ['gerente', 'editor'].includes(usuario?.perfil);
+  const mostrarResponsavel = ['gerente', 'editor'].includes(usuario?.perfil);
   const precisaSelecionarLead = !editando && !leadIdFixo;
 
   useEffect(() => {

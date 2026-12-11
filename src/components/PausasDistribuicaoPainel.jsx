@@ -34,7 +34,7 @@ export default function PausasDistribuicaoPainel() {
       .then(([rc, re]) => {
         const ativos = rc.data.filter((c) => c.ativo);
         setCorretores(ativos);
-        setEmpreendimentos(re.data.filter((e) => e.ativo !== false));
+        setEmpreendimentos(re.data.filter((e) => e.ativo !== false && e.campanhaAtiva === true)); // só com campanha ativa
         if (ativos.length) setCorretorId(ativos[0].id);
       })
       .catch(() => setErro('Não foi possível carregar corretores/empreendimentos.'))
@@ -71,8 +71,7 @@ export default function PausasDistribuicaoPainel() {
       <div>
         <h2 className="font-bold" style={{ color: 'var(--text)' }}>Distribuição por empreendimento</h2>
         <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>
-          Pausa um corretor específico de receber leads NOVOS de um empreendimento, sem tirá-lo do sistema —
-          continua recebendo normalmente dos outros. Leads já atribuídos não são afetados.
+          Pausa um corretor em um empreendimento (só os com campanha ativa); os outros e os leads já recebidos não mudam.
         </p>
       </div>
 

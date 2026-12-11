@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { useConfig } from '../contexts/ConfigContext';
 import api from '../services/api';
 import TarefaCard from '../components/TarefaCard';
 import { TarefaFormModal, ConcluirTarefaModal } from '../components/TarefaModais';
@@ -31,7 +30,6 @@ const SECOES = [
 
 export default function Tarefas() {
   const { usuario } = useAuth();
-  const { modoSolo } = useConfig();
   const podeEditar = ['corretor', 'gerente', 'editor'].includes(usuario?.perfil);
 
   const [tarefas, setTarefas] = useState([]);
@@ -111,7 +109,6 @@ export default function Tarefas() {
                       tarefa={t}
                       podeEditar={podeEditar}
                       mostrarLead
-                      modoSolo={modoSolo}
                       onConcluir={setModalConcluir}
                       onEditar={(tar) => setModalForm({ tarefa: tar })}
                       onCancelar={cancelar}
@@ -130,7 +127,6 @@ export default function Tarefas() {
           leadIdFixo={modalForm.leadIdFixo}
           leadNomeFixo={modalForm.leadNomeFixo}
           usuario={usuario}
-          modoSolo={modoSolo}
           onClose={() => setModalForm(null)}
           onSalvo={() => { setModalForm(null); carregar(); }}
         />

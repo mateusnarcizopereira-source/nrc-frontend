@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import api from '../services/api';
-import { useConfig } from '../contexts/ConfigContext';
 import AutomacoesPainel from '../components/AutomacoesPainel';
 import PausasDistribuicaoPainel from '../components/PausasDistribuicaoPainel';
 import CorretoresSemPush from '../components/CorretoresSemPush';
@@ -8,7 +7,7 @@ import SaudeDoPush from '../components/SaudeDoPush';
 import RadarDoDia from '../components/RadarDoDia';
 import LeadsWhatsappPainel from '../components/LeadsWhatsappPainel';
 import PausasRecebimentoPainel from '../components/PausasRecebimentoPainel';
-import PrimeiraMensagemPainel from '../components/PrimeiraMensagemPainel';
+import { useStatusPrimeiraMensagem, WhatsappCorretores, PrimeiraMensagemHoje, PrimeiraMensagemTeste } from '../components/PrimeiraMensagemPainel';
 import MetaAtualizacaoPainel from '../components/MetaAtualizacaoPainel';
 import RecadosPainel from '../components/RecadosPainel';
 
@@ -210,8 +209,11 @@ function GestaoUsuarios() {
 
   return (
     <div className="card space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-bold" style={{ color: 'var(--text)' }}>Usuários do sistema</h2>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-bold" style={{ color: 'var(--text)' }}>Usuários do sistema</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>Contas, perfis e se o push está ativo no aparelho de cada corretor.</p>
+        </div>
         <button onClick={() => setModal({ usuario: undefined })}
           className="text-xs px-3 py-1.5 rounded font-medium"
           style={{ background: 'var(--accent)', color: '#fff' }}>
@@ -294,138 +296,118 @@ function GestaoUsuarios() {
 }
 
 // ── GodPainel principal ───────────────────────────────────────
-export default function GodPainel() {
-  const { modoSolo, setModoSolo } = useConfig();
-  const [togglingModo, setTogglingModo] = useState(false);
+// ── Abas do GOD Painel (lembra a última aberta neste aparelho) ──
+const ABAS = [
+  { id: 'hoje', rotulo: 'Hoje', icone: 'sun' },
+  { id: 'equipe', rotulo: 'Equipe', icone: 'users' },
+  { id: 'comunicacao', rotulo: 'Comunicação', icone: 'message-2' },
+  { id: 'leads', rotulo: 'Leads', icone: 'address-book' },
+  { id: 'regras', rotulo: 'Regras', icone: 'adjustments' },
+];
+const CHAVE_ABA = 'nrc_god_aba';
+const lerAba = () => { try { const a = localStorage.getItem(CHAVE_ABA); return ABAS.some((x) => x.id === a) ? a : 'hoje'; } catch { return 'hoje'; } };
 
+// Grade de cards: 2 colunas no computador, 1 no celular/tablet. `largo` ocupa a linha toda.
+function Grade({ children }) {
+  return <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">{children}</div>;
+}
+const Largo = ({ children }) => <div className="lg:col-span-2 min-w-0">{children}</div>;
+
+function DistribuicaoAutomatica() {
   const [config, setConfig] = useState(null);
-  const [salvandoConfig, setSalvandoConfig] = useState(false);
-  const [simLoading, setSimLoading] = useState(false);
-  const [simMsg, setSimMsg] = useState('');
-
-  useEffect(() => { carregarDados(); }, []);
-
-  async function carregarDados() {
-    const configRes = await api.get('/sorteio/config');
-    setConfig(configRes.data);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState('');
+  useEffect(() => { api.get('/sorteio/config').then((r) => setConfig(r.data)).catch(() => setErro('Não foi possível carregar.')); }, []);
+  // Interruptor geral: desligada, nenhum lead novo é atribuído sozinho (ficam represados).
+  async function alternar(valor) {
+    setSalvando(true); setErro('');
+    try { setConfig((await api.put('/sorteio/config', { distribuicaoAtiva: valor })).data.config); }
+    catch (e) { setErro(e.response?.data?.erro || 'Não foi possível salvar.'); }
+    setSalvando(false);
   }
-
-  async function toggleModoSolo(valor) {
-    setTogglingModo(true);
-    try { await setModoSolo(valor); } finally { setTogglingModo(false); }
-  }
-
-  // Distribuição automática: interruptor geral — desativado, nenhum lead
-  // novo é atribuído sozinho (todos ficam represados, como se fora da
-  // janela de atendimento). Horários de check-in/sorteio deixaram de ser
-  // configuráveis aqui (fixos em config/janelaFila.js do backend, um
-  // lugar só, sem espalhar pelo código nem expor como ajuste).
-  async function toggleDistribuicaoAtiva(valor) {
-    setSalvandoConfig(true);
-    try {
-      const res = await api.put('/sorteio/config', { distribuicaoAtiva: valor });
-      setConfig(res.data.config);
-    } finally { setSalvandoConfig(false); }
-  }
-
-  async function simularLead() {
-    setSimLoading(true);
-    setSimMsg('');
-    try {
-      const res = await api.post('/webhook/meta-leads/simular', {});
-      setSimMsg(`Lead criado: ${res.data.lead.nome} → ${res.data.lead.corretorNome || 'fila de espera'}`);
-    } catch (e) {
-      setSimMsg('Erro ao simular lead: ' + (e.response?.data?.erro || e.message));
-    } finally { setSimLoading(false); }
-  }
-
-  if (!config) return (
-    <div className="flex justify-center py-16">
-      <div className="w-8 h-8 border-4 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+  const ligada = config?.distribuicaoAtiva !== false;
+  return (
+    <div className="card" data-card-distribuicao-automatica>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <h2 className="font-bold" style={{ color: 'var(--text)' }}>Distribuição automática</h2>
+          <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>Desligada, nenhum lead novo é atribuído sozinho (ficam aguardando). Check-in e sorteio ficam em <a href="/operador" className="underline">Fila</a>.</p>
+          {config && (
+            <p className="text-xs mt-2 font-semibold" data-estado-distribuicao style={{ color: ligada ? 'var(--success)' : 'var(--accent-hover)' }}>
+              {ligada ? 'Ligada' : 'Desligada'}
+            </p>
+          )}
+          {erro && <p className="text-xs mt-1" style={{ color: 'var(--accent-hover)' }}>{erro}</p>}
+        </div>
+        {config && <Toggle ativo={ligada} onChange={alternar} carregando={salvando} />}
+      </div>
     </div>
   );
+}
+
+function AbaHoje() {
+  const { d, carregar } = useStatusPrimeiraMensagem();
+  return (
+    <Grade>
+      <DistribuicaoAutomatica />
+      <WhatsappCorretores d={d} carregar={carregar} />
+      <PausasRecebimentoPainel />
+      <PrimeiraMensagemHoje d={d} carregar={carregar} />
+    </Grade>
+  );
+}
+
+export default function GodPainel() {
+  const [aba, setAba] = useState(lerAba);
+  const escolher = (id) => { setAba(id); try { localStorage.setItem(CHAVE_ABA, id); } catch { /* sem armazenamento */ } };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>GOD Painel</h1>
         <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>Controle total do sistema NRC</p>
       </div>
 
-      {/* ── Modo Solo ───────────────────────────────────────── */}
-      <div className="card">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <h2 className="font-bold" style={{ color: 'var(--text)' }}>Modo Solo</h2>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>
-              Otimiza o sistema para uso individual: esconde fila de distribuição e check-in de equipe,
-              ativa dashboard de carteira pessoal. Desative quando contratar a equipe — nenhum dado é perdido.
-            </p>
-            <p className="text-xs mt-2 font-medium"
-              style={{ color: modoSolo ? 'var(--accent)' : 'var(--text-muted)' }}>
-              {modoSolo ? 'MODO SOLO ATIVO' : 'Modo equipe ativo'}
-            </p>
-          </div>
-          <Toggle ativo={modoSolo} onChange={toggleModoSolo} carregando={togglingModo} />
+      <div className="-mx-4 px-4 md:mx-0 md:px-0 overflow-x-auto overflow-y-hidden" style={{ borderBottom: '1px solid rgba(var(--ink-rgb), 0.08)' }}>
+        <div role="tablist" aria-label="Seções do GOD Painel" className="flex gap-1 min-w-max">
+          {ABAS.map((a) => {
+            const ativa = a.id === aba;
+            return (
+              <button key={a.id} role="tab" aria-selected={ativa} data-aba={a.id} onClick={() => escolher(a.id)}
+                className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors"
+                style={{ color: ativa ? 'var(--accent)' : 'var(--text-tertiary)', borderBottom: `2px solid ${ativa ? 'var(--accent)' : 'transparent'}`, marginBottom: -1 }}>
+                <i className={`ti ti-${a.icone} text-[16px]`} aria-hidden="true" />{a.rotulo}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* ── Recados para os corretores ("Li e entendi") ─────── */}
-      <RecadosPainel />
-
-      {/* ── Radar do dia (leads por construtora) ────────────── */}
-      <RadarDoDia />
-
-      {/* ── Leads do grupo de WhatsApp (saúde, modo teste, revisão) ── */}
-      <LeadsWhatsappPainel />
-
-      {/* ── Automações (Fase 5) ─────────────────────────────── */}
-      <AutomacoesPainel />
-
-      {/* ── Distribuição por empreendimento ─────────────────── */}
-      <PausasDistribuicaoPainel />
-
-      {/* ── Pausas no recebimento (corretores) ──────────────── */}
-      <PausasRecebimentoPainel />
-      <PrimeiraMensagemPainel />
-      <MetaAtualizacaoPainel />
-
-      {/* ── Gestão de usuários ──────────────────────────────── */}
-      <GestaoUsuarios />
-
-      {/* ── Fila do dia ───────────────────────────────────────
-          Horários de check-in (09:00-09:59) e sorteio (10:00) deixaram de
-          ser configuráveis aqui — fixos em config/janelaFila.js no
-          backend, um lugar só. Ordem sorteada, próximo, quem ficou de
-          fora e os controles de incluir/mover ficam na tela "Fila". Aqui
-          só o interruptor geral. */}
-      <div className="card">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <h2 className="font-bold" style={{ color: 'var(--text)' }}>Distribuição automática</h2>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-tertiary)' }}>
-              Desativada, nenhum lead novo é atribuído sozinho — todos ficam represados, aguardando.
-              Check-in (09:00-09:59) e sorteio da fila (10:00) continuam em <a href="/operador" className="underline">Fila</a>.
-            </p>
-          </div>
-          <Toggle ativo={config.distribuicaoAtiva} onChange={toggleDistribuicaoAtiva} carregando={salvandoConfig} />
-        </div>
-      </div>
-
-      {/* ── Simulador de lead ───────────────────────────────── */}
-      <div className="card space-y-3">
-        <h2 className="font-bold" style={{ color: 'var(--text)' }}>Simulador de lead Meta</h2>
-        <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-          Injeta um lead fake como se viesse do Meta Lead Ads, para testar o fluxo de ponta a ponta.
-        </p>
-        <button onClick={simularLead} disabled={simLoading} className="btn-secondary">
-          {simLoading ? 'Simulando...' : '⚡ Simular lead'}
-        </button>
-        {simMsg && (
-          <p className="text-sm font-medium"
-            style={{ color: simMsg.startsWith('Erro') ? 'var(--accent-hover)' : 'var(--success)' }}>
-            {simMsg}
-          </p>
+      <div role="tabpanel" data-painel-aba={aba}>
+        {aba === 'hoje' && <AbaHoje />}
+        {aba === 'equipe' && (
+          <Grade>
+            <PausasDistribuicaoPainel />
+            <MetaAtualizacaoPainel />
+            <Largo><GestaoUsuarios /></Largo>
+          </Grade>
+        )}
+        {aba === 'comunicacao' && (
+          <Grade>
+            <RecadosPainel />
+            <PrimeiraMensagemTeste />
+          </Grade>
+        )}
+        {aba === 'leads' && (
+          <Grade>
+            <RadarDoDia />
+            <LeadsWhatsappPainel />
+          </Grade>
+        )}
+        {aba === 'regras' && (
+          <Grade>
+            <AutomacoesPainel />
+          </Grade>
         )}
       </div>
     </div>

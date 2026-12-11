@@ -31,7 +31,7 @@ function fmtData(iso) {
   });
 }
 
-export default function TarefaCard({ tarefa, onConcluir, onEditar, onCancelar, podeEditar, mostrarLead = false, modoSolo = false }) {
+export default function TarefaCard({ tarefa, onConcluir, onEditar, onCancelar, podeEditar, mostrarLead = false }) {
   const meta = TIPO_META[tarefa.tipo] || TIPO_META['Outro'];
   const atrasada = estaAtrasada(tarefa);
   const concluida = tarefa.status === 'Concluída';
@@ -67,7 +67,7 @@ export default function TarefaCard({ tarefa, onConcluir, onEditar, onCancelar, p
 
           <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-xs" style={{ color: atrasada ? 'var(--accent-hover)' : 'var(--text-muted)' }}>
             <span><i className="ti ti-clock mr-1" aria-hidden="true" />{fmtData(tarefa.dataHora)}</span>
-            {!modoSolo && tarefa.responsavelNome && (
+            {tarefa.responsavelNome && (
               <span style={{ color: 'var(--text-muted)' }}><i className="ti ti-user mr-1" aria-hidden="true" />{tarefa.responsavelNome}</span>
             )}
           </div>

@@ -1,7 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ehParceiro, rotaDoParceiro } from './utils/parceiro';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { ConfigProvider } from './contexts/ConfigContext';
 import { NotificacoesProvider } from './contexts/NotificacoesContext';
 import Login from './pages/Login';
 import Privacidade from './pages/Privacidade';
@@ -73,7 +72,6 @@ function Spinner() {
 export default function App() {
   return (
     <AuthProvider>
-      <ConfigProvider>
         <NotificacoesProvider>
         <BrowserRouter>
           <Routes>
@@ -114,7 +112,6 @@ export default function App() {
           <PushForegroundListener />
         </BrowserRouter>
         </NotificacoesProvider>
-      </ConfigProvider>
     </AuthProvider>
   );
 }

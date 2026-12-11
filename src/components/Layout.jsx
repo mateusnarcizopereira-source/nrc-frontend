@@ -1,6 +1,5 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { useConfig } from '../contexts/ConfigContext';
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import SinoNotificacoes from './SinoNotificacoes';
@@ -21,7 +20,7 @@ import { useAcessoPrimeiraMensagem } from './IndicadorWhatsapp';
 // "Mais" (desktop) — é assim que resolvemos "itens não cabem" sem
 // rolagem horizontal nem submenu fixo: perfis com mais telas (editor/
 // GOD) naturalmente empurram mais coisa pro Mais.
-function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem = false }) {
+function itensNav({ usuario, temPerfil, tarefasAtrasadas, primeiraMensagem = false }) {
   const perfil = usuario?.perfil;
   // Conta parceira: só Leads.
   if (perfil === 'parceiro') return [{ to: '/leads', icon: 'users', label: 'Leads', grupo: null }];
@@ -42,7 +41,7 @@ function itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMens
   // visível pro corretor (allow-list igual ao backend: operador/corretor/
   // gerente/editor; diretor bloqueado). Rótulo simplificado de "Fila de
   // Corretores" pra só "Fila", como pedido.
-  if (!modoSolo && ['operador', 'corretor', 'gerente', 'editor'].includes(perfil)) {
+  if (['operador', 'corretor', 'gerente', 'editor'].includes(perfil)) {
     itens.push({ to: '/operador', icon: 'arrows-sort', label: 'Fila', grupo: null });
   }
 
@@ -180,7 +179,7 @@ const CHAVE_RECOLHIDO = 'nrc_menu_recolhido';
 function lerRecolhido() { try { return localStorage.getItem(CHAVE_RECOLHIDO) === '1'; } catch { return false; } }
 function gravarRecolhido(v) { try { localStorage.setItem(CHAVE_RECOLHIDO, v ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta visita */ } }
 
-function MenuLateral({ itens, recolhido, onAlternar, modoSolo }) {
+function MenuLateral({ itens, recolhido, onAlternar }) {
   return (
     <aside className="hidden md:flex flex-col flex-shrink-0 h-screen" data-menu-lateral
       style={{ width: recolhido ? 64 : 232, background: 'var(--surface)', borderRight: '1px solid rgba(var(--ink-rgb), 0.06)', transition: 'width 0.15s' }}>
@@ -191,9 +190,6 @@ function MenuLateral({ itens, recolhido, onAlternar, modoSolo }) {
             <p className="font-semibold text-sm leading-none tracking-widest" style={{ color: 'var(--text)' }}>NRC</p>
             <p className="text-[9px] mt-0.5 uppercase tracking-widest" style={{ color: 'var(--text-faint)' }}>Empyrus</p>
           </div>
-        )}
-        {!recolhido && modoSolo && (
-          <span className="ml-auto text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ background: 'rgba(var(--accent-rgb), 0.10)', color: 'var(--accent)' }}>Solo</span>
         )}
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5" aria-label="Menu principal">
@@ -315,7 +311,6 @@ const BOTTOM_ITEMS = [
 
 export default function Layout() {
   const { usuario, logout, temPerfil } = useAuth();
-  const { modoSolo } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuAberto, setMenuAberto] = useState(false);
@@ -343,9 +338,9 @@ export default function Layout() {
   // Telas largas (três colunas) usam mais espaço que o padrão.
   // O detalhe do lead usa a área toda ao lado do menu (ele mesmo limita a 1180 px e põe as margens).
   const detalheDoLead = /^\/leads\/[^/]+\/?$/.test(location.pathname);
-  const larguraConteudo = location.pathname.startsWith('/primeira-mensagem') ? 'max-w-6xl px-4 md:px-6' : detalheDoLead ? 'max-w-none' : 'max-w-3xl px-4 md:px-6';
+  const larguraConteudo = (location.pathname.startsWith('/primeira-mensagem') || location.pathname.startsWith('/god')) ? 'max-w-6xl px-4 md:px-6' : detalheDoLead ? 'max-w-none' : 'max-w-3xl px-4 md:px-6';
 
-  const itens = itensNav({ modoSolo, usuario, temPerfil, tarefasAtrasadas, primeiraMensagem });
+  const itens = itensNav({ usuario, temPerfil, tarefasAtrasadas, primeiraMensagem });
 
   // Verifica rota ativa para bottom nav
   function isActive(to, end) {
@@ -357,7 +352,7 @@ export default function Layout() {
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
       {/* Recados do editor: janela na frente de tudo até o corretor clicar em "Li e entendi". */}
       <RecadoJanela usuario={usuario} />
-      <MenuLateral itens={itens} recolhido={recolhido} onAlternar={alternarRecolhido} modoSolo={modoSolo} />
+      <MenuLateral itens={itens} recolhido={recolhido} onAlternar={alternarRecolhido} />
 
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
       {/* ── Topo do computador: só o sino e o menu do usuário ── */}
@@ -378,12 +373,6 @@ export default function Layout() {
         </button>
         <img src={logoIcon} alt="" className="w-6 h-6 mr-2.5 ml-1" />
         <span className="font-semibold text-sm tracking-widest" style={{ color: 'var(--text)' }}>NRC</span>
-        {modoSolo && (
-          <span className="ml-2 text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded"
-            style={{ background: 'rgba(var(--accent-rgb), 0.10)', color: 'var(--accent)' }}>
-            Solo
-          </span>
-        )}
         <div className="ml-auto flex items-center gap-2 pr-2">
           {!ehParceiro(usuario) && <SinoNotificacoes painelStyle={{ top: 52, right: 8 }} />}
         </div>

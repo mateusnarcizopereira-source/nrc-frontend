@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
-import { useConfig } from '../contexts/ConfigContext';
 import BadgeStatus from '../components/BadgeStatus';
 import Avatar from '../components/Avatar';
 import TarefaCard from '../components/TarefaCard';
@@ -180,7 +179,6 @@ export default function LeadDetalhe() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { usuario } = useAuth();
-  const { modoSolo } = useConfig();
 
   const [lead, setLead] = useState(null);
 
@@ -978,7 +976,6 @@ export default function LeadDetalhe() {
                           <TarefaCard
                             tarefa={entry.item}
                             podeEditar={podeEditarTarefa}
-                            modoSolo={modoSolo}
                             onConcluir={setModalConcluirTarefa}
                             onEditar={(tar) => setModalTarefaForm({ tarefa: tar })}
                             onCancelar={cancelarTarefa}
@@ -1149,7 +1146,6 @@ export default function LeadDetalhe() {
           leadIdFixo={id}
           leadNomeFixo={lead.nome}
           usuario={usuario}
-          modoSolo={modoSolo}
           onClose={() => setModalTarefaForm(null)}
           onSalvo={() => { setModalTarefaForm(null); carregarTarefas(); }}
         />
