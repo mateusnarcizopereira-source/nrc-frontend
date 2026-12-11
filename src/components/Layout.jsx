@@ -7,6 +7,7 @@ import SinoNotificacoes from './SinoNotificacoes';
 import { ehParceiro } from '../utils/parceiro';
 
 import TrocarSenha from '../pages/TrocarSenha';
+import RecadoJanela from './RecadoJanela';
 import Avatar from './Avatar';
 import logoIcon from '../assets/logo-nrc-icon.svg';
 import { processarFotoPerfil } from '../utils/foto';
@@ -354,6 +355,8 @@ export default function Layout() {
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ background: 'var(--bg)' }}>
+      {/* Recados do editor: janela na frente de tudo até o corretor clicar em "Li e entendi". */}
+      <RecadoJanela usuario={usuario} />
       <MenuLateral itens={itens} recolhido={recolhido} onAlternar={alternarRecolhido} modoSolo={modoSolo} />
 
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">

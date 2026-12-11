@@ -10,6 +10,7 @@ import LeadsWhatsappPainel from '../components/LeadsWhatsappPainel';
 import PausasRecebimentoPainel from '../components/PausasRecebimentoPainel';
 import PrimeiraMensagemPainel from '../components/PrimeiraMensagemPainel';
 import MetaAtualizacaoPainel from '../components/MetaAtualizacaoPainel';
+import RecadosPainel from '../components/RecadosPainel';
 
 // ── Toggle ────────────────────────────────────────────────────
 function Toggle({ ativo, onChange, carregando }) {
@@ -368,6 +369,9 @@ export default function GodPainel() {
           <Toggle ativo={modoSolo} onChange={toggleModoSolo} carregando={togglingModo} />
         </div>
       </div>
+
+      {/* ── Recados para os corretores ("Li e entendi") ─────── */}
+      <RecadosPainel />
 
       {/* ── Radar do dia (leads por construtora) ────────────── */}
       <RadarDoDia />
