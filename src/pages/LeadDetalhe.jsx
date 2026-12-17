@@ -7,7 +7,6 @@ import Avatar from '../components/Avatar';
 import TarefaCard from '../components/TarefaCard';
 import { TarefaFormModal, ConcluirTarefaModal } from '../components/TarefaModais';
 import { numeroWhatsapp } from '../utils/whatsapp';
-import ContatoOculto from '../components/ContatoOculto';
 import ResultadoVisita, { podeMarcarVisita } from '../components/ResultadoVisita';
 import { ehParceiro } from '../utils/parceiro';
 import { textoAlerta, corAlerta } from '../utils/alertaLead';
@@ -456,8 +455,8 @@ export default function LeadDetalhe() {
   // Campos do "Dados do lead" — grid de dois por linha, unificado (dados
   // fixos + perfil de busca), sem repetir Origem duas vezes.
   const camposFixos = [
-    { label: 'Telefone', valor: lead.contatoOculto ? <ContatoOculto /> : lead.telefone },
-    { label: 'E-mail', valor: lead.contatoOculto ? <ContatoOculto tipo="email" /> : (lead.email || '—') },
+    { label: 'Telefone', valor: lead.telefone },
+    { label: 'E-mail', valor: lead.email || '—' },
   ];
   const camposPerfil = [
     { label: 'Empreendimento', valor: lead.empreendimento || null },
@@ -598,21 +597,19 @@ export default function LeadDetalhe() {
                 parte do próprio cabeçalho sticky). */}
             {!lead.descartado && (
               <div className="flex gap-1.5 flex-wrap flex-shrink-0">
-                {/* Sem telefone (ex.: conta diretor com contato restrito —
-                    o backend nem manda o campo) não mostra "Ligar"/"WhatsApp":
-                    botão pra tel:undefined seria enganoso, não só feio. */}
-                {!lead.contatoOculto && lead.telefone && (
+                {/* Sem telefone não mostra "Ligar"/"WhatsApp": botão para tel:undefined seria enganoso. */}
+                {lead.telefone && (
                   <>
                     <BotaoAcaoHeader href={`tel:${telLimpo}`} icon="phone" label="Ligar" cor="var(--accent-hover)" corRgb="var(--accent-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} aoClicar={marcarInteracao} />
                     <BotaoAcaoHeader href={`https://wa.me/${numeroWhatsapp(telLimpo)}`} icon="brand-whatsapp" label="WhatsApp" cor="var(--success)" corRgb="var(--success-rgb)" bloqueado={precisaComentarAntes} aviso={AVISO_COMENTE_ANTES} alvo="_blank" aoClicar={marcarInteracao} />
                   </>
                 )}
-                {precisaComentarAntes && !lead.contatoOculto && lead.telefone && (
+                {precisaComentarAntes && lead.telefone && (
                   <p className="w-full text-[11px]" style={{ color: 'var(--text-muted)' }}>
                     <i className="ti ti-lock text-[12px]" aria-hidden="true" /> {AVISO_COMENTE_ANTES}.
                   </p>
                 )}
-                {!lead.contatoOculto && lead.email && (
+                {lead.email && (
                   <BotaoAcaoHeader href={`mailto:${lead.email}`} icon="mail" label="E-mail" cor="var(--text-secondary)" corRgb="var(--ink-rgb)" />
                 )}
                 {podeEscrever && !precisaComentarAntes && materiaisEmpreendimento.length > 0 && (

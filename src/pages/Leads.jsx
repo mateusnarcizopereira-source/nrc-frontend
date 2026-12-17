@@ -7,7 +7,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { ehParceiro } from '../utils/parceiro';
 import BadgeStatus from '../components/BadgeStatus';
 import KanbanLeads from '../components/KanbanLeads';
-import ContatoOculto from '../components/ContatoOculto';
 import ImportarLeadsModal from '../components/ImportarLeadsModal';
 import { numeroWhatsapp } from '../utils/whatsapp';
 import { textoAlerta, corAlerta } from '../utils/alertaLead';
@@ -117,7 +116,7 @@ export default function Leads() {
       <div className="flex flex-col sm:flex-row gap-3">
         <input
           className="input sm:max-w-xs"
-          placeholder={leads.some((l) => l.contatoOculto) ? 'Buscar por nome, empreendimento...' : 'Buscar por nome, telefone, empreendimento...'}
+          placeholder="Buscar por nome, telefone, empreendimento..."
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
         />
@@ -238,12 +237,7 @@ function LeadCard({ lead, usuario }) {
       </Link>
 
       <div className="mt-3 space-y-1.5 flex-1">
-        {lead.contatoOculto ? (
-          <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-            <i className="ti ti-phone text-[14px] flex-shrink-0" aria-hidden="true" />
-            <ContatoOculto />
-          </div>
-        ) : lead.telefone && (
+        {lead.telefone && (
           <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
             <i className="ti ti-phone text-[14px] flex-shrink-0" aria-hidden="true" />
             <span className="truncate">{lead.telefone}</span>
@@ -269,7 +263,7 @@ function LeadCard({ lead, usuario }) {
         )}
       </div>
 
-      {!lead.contatoOculto && lead.telefone && (
+      {lead.telefone && (
         <a
           href={`https://wa.me/${numeroWhatsapp(lead.telefone)}`}
           target="_blank" rel="noopener noreferrer"
