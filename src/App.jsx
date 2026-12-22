@@ -35,9 +35,8 @@ const SEM_LEADS = ['operador'];
 // (exigirPerfis('corretor','gerente','editor') em routes/index.js).
 const PODE_CLIENTES_CAMPANHAS = ['corretor', 'gerente', 'editor'];
 // Allow-list da Fila — espelha o backend (exigirPerfis em /sorteio/fila-do-dia).
-// Antes era perfilMinimo="operador" (hierarquia), que também deixava diretor
-// passar; agora é explícito e diretor fica de fora, como pedido.
-const PODE_FILA = ['operador', 'corretor', 'gerente', 'editor'];
+// Explícita, não hierárquica. Diretor entra só para LER (22/12): a tela não mostra ações para ele e o backend recusa.
+const PODE_FILA = ['operador', 'corretor', 'gerente', 'diretor', 'editor'];
 // Allow-list de Corretores — espelha o backend (exigirPerfis em
 // POST/PATCH /usuarios). Explícita, não hierárquica — diretor fica de
 // fora mesmo estando "acima" de gerente (só-leitura no sistema, como

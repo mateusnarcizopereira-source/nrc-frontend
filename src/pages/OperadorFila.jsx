@@ -19,10 +19,12 @@ const INTERVALO_MS = 30000;
 // incluir/mover só pra editor/GOD.
 export default function OperadorFila() {
   const { usuario } = useAuth();
+  // Ações (incluir, mover, remover) só para o editor; o diretor só vê.
   const ehEditor = usuario?.perfil === 'editor';
-  // Taxa de atualização de cada corretor (editor): selo vermelho abaixo da meta.
+  const veTaxa = ehEditor || usuario?.perfil === 'diretor';
+  // Taxa de atualização de cada corretor (editor e diretor): selo vermelho abaixo da meta.
   const [taxas, setTaxas] = useState(null);
-  useEffect(() => { if (ehEditor) api.get('/taxa-atualizacao').then((r) => setTaxas(r.data)).catch(() => {}); }, [ehEditor]);
+  useEffect(() => { if (veTaxa) api.get('/taxa-atualizacao').then((r) => setTaxas(r.data)).catch(() => {}); }, [veTaxa]);
 
   const [dados, setDados] = useState(null); // { sorteada, sorteadoEm, ordem, fora, aguardandoSorteio }
   const [carregando, setCarregando] = useState(true);
@@ -183,7 +185,7 @@ export default function OperadorFila() {
                             Próximo
                           </span>
                         )}
-                        {ehEditor && (() => { const t = taxas?.corretores.find((x) => x.corretorId === c.corretorId); return t ? (
+                        {veTaxa && (() => { const t = taxas?.corretores.find((x) => x.corretorId === c.corretorId); return t ? (
                           <span data-taxa-fila className="text-[10px] font-bold px-2 py-0.5 rounded-full" title={`Carteira atualizada (últimos 12 dias): ${t.atualizados}/${t.ativos} (meta ${taxas.meta}%)`}
                             style={t.abaixoDaMeta ? { background: 'var(--erro, var(--accent-hover))', color: '#fff' } : { background: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success)' }}>
                             {String(t.percentual).replace('.', ',')}%

@@ -41,7 +41,8 @@ function itensNav({ usuario, temPerfil, tarefasAtrasadas, primeiraMensagem = fal
   // visível pro corretor (allow-list igual ao backend: operador/corretor/
   // gerente/editor; diretor bloqueado). Rótulo simplificado de "Fila de
   // Corretores" pra só "Fila", como pedido.
-  if (['operador', 'corretor', 'gerente', 'editor'].includes(perfil)) {
+  // Diretor: só leitura (22/12).
+  if (['operador', 'corretor', 'gerente', 'diretor', 'editor'].includes(perfil)) {
     itens.push({ to: '/operador', icon: 'arrows-sort', label: 'Fila', grupo: null });
   }
 
